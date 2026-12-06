@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevTracker - Roadmap Test</title>
+<style>
+body {
+	font-family: Arial, sans-serif;
+	max-width: 750px;
+	margin: 40px auto;
+	padding: 20px;
+	background: #f4f4f4;
+}
+
+input, select, button {
+	width: 100%;
+	padding: 12px;
+	margin: 8px 0 16px;
+	box-sizing: border-box;
+}
+
+button {
+	background: #2563eb;
+	color: white;
+	border: none;
+	cursor: pointer;
+}
+
+pre {
+	background: #fff;
+	padding: 20px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+</style>
+</head>
+<body>
+
+	<h1>DevTracker</h1>
+	<h3>AI Roadmap Generator Test</h3>
+
+	<form id="roadmapForm">
+		<label>What do you want to learn?</label> <input id="goal"
+			value="Java Full Stack Development" required> <label>Current
+			Level</label> <select id="level">
+			<option>Beginner</option>
+			<option>Intermediate</option>
+			<option>Advanced</option>
+		</select> <label>Learning Duration</label> <input id="duration"
+			value="3 months" required> <label>Daily Study Hours</label> <input
+			id="hours" type="number" value="2" min="1" required>
+
+		<button type="submit" id="generateBtn">Generate Roadmap</button>
+	</form>
+
+	<h3>Generated Roadmap</h3>
+	<pre id="result">Your roadmap will appear here...</pre>
+
+	<script>
+        const form = document.getElementById("roadmapForm");
+        const result = document.getElementById("result");
+        const button = document.getElementById("generateBtn");
+
+        form.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            button.disabled = true;
+            button.textContent = "Generating...";
+            result.textContent = "Contacting Gemini AI...";
+
+            const requestData = {
+                goal: document.getElementById("goal").value,
+                currentLevel: document.getElementById("level").value,
+                duration: document.getElementById("duration").value,
+                dailyHours: document.getElementById("hours").value
+            };
+
+            try {
+                const response = await fetch("/api/roadmaps/generate", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(JSON.stringify(data));
+                }
+
+                // The controller currently returns a Java String.
+                // Spring therefore sends the generated JSON as a JSON string.
+                const roadmap = typeof data === "string"
+                    ? JSON.parse(data)
+                    : data;
+
+                result.textContent = JSON.stringify(roadmap, null, 2);
+
+            } catch (error) {
+                result.textContent = "Error: " + error.message;
+            } finally {
+                button.disabled = false;
+                button.textContent = "Generate Roadmap";
+            }
+        });
+    </script>
+
+</body>
+</html>
