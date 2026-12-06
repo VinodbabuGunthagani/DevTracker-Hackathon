@@ -24,12 +24,25 @@ public class RoadmapController {
 	}
 
 	@PostMapping("/generate")
-	public String generateRoadmap(@RequestBody RoadmapRequest request) {
+	public Map<String, Object> generateRoadmap(@RequestBody RoadmapRequest request) {
 		return roadmapService.generateRoadmap(request);
 	}
 
 	@GetMapping
 	public List<Map<String, Object>> getAllRoadmaps() {
 		return roadmapDAO.getAllRoadmaps();
+	}
+
+	@GetMapping("/{id}")
+	public Map<String, Object> getRoadmapById(@PathVariable Long id) {
+
+		Map<String, Object> roadmap = roadmapDAO.getRoadmapById(id);
+
+		if (roadmap == null) {
+			throw new org.springframework.web.server.ResponseStatusException(
+					org.springframework.http.HttpStatus.NOT_FOUND, "Roadmap not found");
+		}
+
+		return roadmap;
 	}
 }

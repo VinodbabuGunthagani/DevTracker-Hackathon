@@ -1,0 +1,718 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DevTracker | Roadmap</title>
+
+<style>
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+	font-family: Arial, sans-serif;
+}
+
+body {
+	background: #090d18;
+	color: #f8fafc;
+	min-height: 100vh;
+}
+
+.layout {
+	display: flex;
+	min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+	width: 245px;
+	background: #101728;
+	border-right: 1px solid #202b40;
+	padding: 28px 18px;
+	display: flex;
+	flex-direction: column;
+}
+
+.logo {
+	font-size: 25px;
+	font-weight: bold;
+	color: #818cf8;
+	padding: 0 12px;
+	margin-bottom: 45px;
+}
+
+.nav-label {
+	color: #64748b;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	padding: 0 12px;
+	margin-bottom: 14px;
+}
+
+.nav-item {
+	display: block;
+	padding: 13px 14px;
+	border-radius: 8px;
+	color: #aebbd0;
+	text-decoration: none;
+	margin-bottom: 8px;
+	font-size: 14px;
+}
+
+.nav-item:hover, .nav-item.active {
+	background: #222d49;
+	color: #a5b4fc;
+}
+
+.sidebar-bottom {
+	margin-top: auto;
+}
+
+.user-profile {
+	border-top: 1px solid #263149;
+	padding: 20px 10px 0;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.avatar {
+	background: #4338ca;
+	width: 38px;
+	height: 38px;
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	font-weight: bold;
+}
+
+.user-info p {
+	font-size: 13px;
+	font-weight: bold;
+}
+
+.user-info span {
+	color: #8290a8;
+	font-size: 11px;
+}
+
+/* Main */
+.main {
+	flex: 1;
+	padding: 35px 45px;
+	min-width: 0;
+}
+
+.back-link {
+	display: inline-block;
+	color: #a5b4fc;
+	text-decoration: none;
+	font-size: 14px;
+	margin-bottom: 30px;
+}
+
+.back-link:hover {
+	color: white;
+}
+
+.roadmap-header {
+	background: linear-gradient(135deg, #171f3b, #111b2d);
+	border: 1px solid #293653;
+	border-radius: 14px;
+	padding: 30px;
+	margin-bottom: 30px;
+}
+
+.roadmap-label {
+	color: #a5b4fc;
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	margin-bottom: 14px;
+}
+
+.roadmap-header h1 {
+	font-size: 30px;
+	margin-bottom: 12px;
+	overflow-wrap: anywhere;
+}
+
+.roadmap-header p {
+	color: #aab7cc;
+	line-height: 1.7;
+	max-width: 800px;
+}
+
+.roadmap-info {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-top: 22px;
+}
+
+.info-chip {
+	background: #263253;
+	color: #c7d2fe;
+	padding: 9px 14px;
+	border-radius: 7px;
+	font-size: 12px;
+}
+
+/* Progress overview */
+.overview {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 16px;
+	margin-bottom: 35px;
+}
+
+.overview-card {
+	background: #111b2d;
+	border: 1px solid #25314a;
+	border-radius: 11px;
+	padding: 20px;
+}
+
+.overview-card span {
+	color: #94a3b8;
+	font-size: 13px;
+}
+
+.overview-card h2 {
+	font-size: 27px;
+	margin-top: 12px;
+}
+
+/* Subjects */
+.section-title {
+	font-size: 21px;
+	margin-bottom: 20px;
+}
+
+.subject-list {
+	display: flex;
+	flex-direction: column;
+	gap: 15px;
+}
+
+.subject-card {
+	background: #111b2d;
+	border: 1px solid #25314a;
+	border-radius: 11px;
+	overflow: hidden;
+}
+
+.subject-heading {
+	width: 100%;
+	background: transparent;
+	border: none;
+	color: white;
+	padding: 20px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	text-align: left;
+	cursor: pointer;
+	gap: 15px;
+}
+
+.subject-heading:hover {
+	background: #17233a;
+}
+
+.subject-heading h3 {
+	font-size: 16px;
+	margin-bottom: 6px;
+}
+
+.subject-heading p {
+	color: #94a3b8;
+	font-size: 12px;
+}
+
+.subject-number {
+	color: #a5b4fc;
+	font-size: 12px;
+	margin-right: 10px;
+}
+
+.arrow {
+	color: #a5b4fc;
+	font-size: 18px;
+	transition: transform 0.2s;
+}
+
+.subject-card.open .arrow {
+	transform: rotate(180deg);
+}
+
+.subject-content {
+	display: none;
+	padding: 0 20px 20px;
+}
+
+.subject-card.open .subject-content {
+	display: block;
+}
+
+.topic-card {
+	border-left: 2px solid #6366f1;
+	padding: 12px 16px;
+	margin: 10px 0;
+	background: #172238;
+	border-radius: 0 8px 8px 0;
+}
+
+.topic-card h4 {
+	font-size: 14px;
+	margin-bottom: 12px;
+}
+
+.subtopic-list {
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 9px;
+}
+
+.subtopic-list li {
+	color: #aebbd0;
+	font-size: 13px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	line-height: 1.5;
+}
+
+.subtopic-list li::before {
+	content: "○";
+	color: #818cf8;
+	font-size: 14px;
+}
+
+.state-message {
+	background: #111b2d;
+	border: 1px solid #25314a;
+	border-radius: 12px;
+	padding: 35px 20px;
+	text-align: center;
+	color: #94a3b8;
+	line-height: 1.7;
+}
+
+.state-message h2 {
+	color: white;
+	margin-bottom: 10px;
+	font-size: 20px;
+}
+
+@media ( max-width : 800px) {
+	.sidebar {
+		width: 75px;
+		padding: 25px 10px;
+	}
+	.logo {
+		font-size: 0;
+		padding: 0;
+		text-align: center;
+	}
+	.logo::after {
+		content: "D";
+		font-size: 25px;
+	}
+	.nav-label, .nav-item span, .user-info {
+		display: none;
+	}
+	.nav-item {
+		text-align: center;
+		padding: 14px 5px;
+	}
+	.main {
+		padding: 25px 18px;
+	}
+	.overview {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media ( max-width : 500px) {
+	.roadmap-header {
+		padding: 22px;
+	}
+	.roadmap-header h1 {
+		font-size: 24px;
+	}
+	.subject-heading {
+		padding: 16px;
+	}
+}
+</style>
+</head>
+
+<body>
+
+	<div class="layout">
+
+		<!-- Sidebar -->
+		<aside class="sidebar">
+
+			<div class="logo">DevTracker.</div>
+
+			<div class="nav-label">Workspace</div>
+
+			<a href="dashboard.html" class="nav-item"> ⌂ <span>Dashboard</span>
+			</a> <a href="test-roadmap.html" class="nav-item"> ✦ <span>Create
+					Roadmap</span>
+			</a> <a href="dashboard.html#roadmaps" class="nav-item active"> ▤ <span>My
+					Roadmaps</span>
+			</a> <a href="#" class="nav-item"> ◷ <span>Learning Progress</span>
+			</a>
+
+			<div class="sidebar-bottom">
+
+				<div class="user-profile">
+					<div class="avatar">S</div>
+
+					<div class="user-info">
+						<p>Student</p>
+						<span>Free Account</span>
+					</div>
+				</div>
+
+			</div>
+
+		</aside>
+
+		<!-- Main Content -->
+		<main class="main">
+
+			<a href="dashboard.html" class="back-link"> ← Back to Dashboard </a>
+
+			<div id="pageContent">
+
+				<div class="state-message">Loading your roadmap...</div>
+
+			</div>
+
+		</main>
+
+	</div>
+
+	<script>
+
+// Check login
+if (sessionStorage.getItem("devtracker_logged_in") !== "true") {
+    window.location.href = "/";
+}
+
+// Get roadmap ID from URL
+const params = new URLSearchParams(window.location.search);
+const roadmapId = params.get("id");
+
+// Main page container
+const pageContent = document.getElementById("pageContent");
+
+// Display errors
+function showError(message) {
+
+    pageContent.replaceChildren();
+
+    const box = document.createElement("div");
+    box.className = "state-message";
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Unable to load roadmap";
+
+    const description = document.createElement("p");
+    description.textContent = message;
+
+    const back = document.createElement("a");
+    back.href = "dashboard.html";
+    back.className = "back-link";
+    back.textContent = "Return to Dashboard";
+    back.style.marginTop = "20px";
+
+    box.append(heading, description, back);
+    pageContent.appendChild(box);
+}
+
+// Create an element safely
+function createElement(tag, className, text) {
+
+    const element = document.createElement(tag);
+
+    if (className) {
+        element.className = className;
+    }
+
+    if (text !== undefined) {
+        element.textContent = text;
+    }
+
+    return element;
+}
+
+// Render roadmap
+function renderRoadmap(data) {
+
+    pageContent.replaceChildren();
+
+    // Header
+    const header = createElement("section", "roadmap-header");
+
+    header.appendChild(
+        createElement("div", "roadmap-label", "YOUR LEARNING ROADMAP")
+    );
+
+    header.appendChild(
+        createElement("h1", "", data.title || "Untitled Roadmap")
+    );
+
+    header.appendChild(
+        createElement(
+            "p",
+            "",
+            data.description || "Your personalized learning journey."
+        )
+    );
+
+    const info = createElement("div", "roadmap-info");
+
+    const duration = createElement(
+        "span",
+        "info-chip",
+        "Duration: " + (data.duration || "Not specified")
+    );
+
+    info.appendChild(duration);
+    header.appendChild(info);
+
+    pageContent.appendChild(header);
+
+    // Overview
+    const subjects = Array.isArray(data.subjects) ? data.subjects : [];
+
+    let topicCount = 0;
+    let subtopicCount = 0;
+
+    subjects.forEach(subject => {
+
+        const topics = Array.isArray(subject.topics)
+            ? subject.topics
+            : [];
+
+        topicCount += topics.length;
+
+        topics.forEach(topic => {
+
+            if (Array.isArray(topic.subtopics)) {
+                subtopicCount += topic.subtopics.length;
+            }
+
+        });
+
+    });
+
+    const overview = createElement("section", "overview");
+
+    const stats = [
+        ["Total Subjects", subjects.length],
+        ["Total Topics", topicCount],
+        ["Total Subtopics", subtopicCount]
+    ];
+
+    stats.forEach(stat => {
+
+        const card = createElement("div", "overview-card");
+
+        card.appendChild(createElement("span", "", stat[0]));
+        card.appendChild(createElement("h2", "", stat[1]));
+
+        overview.appendChild(card);
+
+    });
+
+    pageContent.appendChild(overview);
+
+    // Subject section
+    pageContent.appendChild(
+        createElement("h2", "section-title", "Your Learning Path")
+    );
+
+    const subjectList = createElement("div", "subject-list");
+
+    if (subjects.length === 0) {
+
+        subjectList.appendChild(
+            createElement(
+                "div",
+                "state-message",
+                "No subjects were found in this roadmap."
+            )
+        );
+
+    }
+
+    subjects.forEach((subject, index) => {
+
+        const subjectCard = createElement("div", "subject-card");
+
+        const heading = createElement("button", "subject-heading");
+        heading.type = "button";
+
+        const headingText = createElement("div");
+
+        const title = createElement("h3");
+        const number = createElement(
+            "span",
+            "subject-number",
+            "SUBJECT " + (index + 1)
+        );
+
+        title.appendChild(number);
+        title.appendChild(
+            document.createTextNode(subject.name || "Untitled Subject")
+        );
+
+        const topicTotal = Array.isArray(subject.topics)
+            ? subject.topics.length
+            : 0;
+
+        const subtitle = createElement(
+            "p",
+            "",
+            topicTotal + " topics"
+        );
+
+        headingText.append(title, subtitle);
+
+        const arrow = createElement("span", "arrow", "⌄");
+
+        heading.append(headingText, arrow);
+
+        heading.addEventListener("click", () => {
+            subjectCard.classList.toggle("open");
+        });
+
+        subjectCard.appendChild(heading);
+
+        // Topics
+        const subjectContent = createElement("div", "subject-content");
+
+        const topics = Array.isArray(subject.topics)
+            ? subject.topics
+            : [];
+
+        topics.forEach((topic, topicIndex) => {
+
+            const topicCard = createElement("div", "topic-card");
+
+            topicCard.appendChild(
+                createElement(
+                    "h4",
+                    "",
+                    (topicIndex + 1) + ". " +
+                    (topic.name || "Untitled Topic")
+                )
+            );
+
+            const subtopicList = createElement("ul", "subtopic-list");
+
+            const subtopics = Array.isArray(topic.subtopics)
+                ? topic.subtopics
+                : [];
+
+            subtopics.forEach(subtopic => {
+
+                subtopicList.appendChild(
+                    createElement("li", "", subtopic)
+                );
+
+            });
+
+            if (subtopics.length === 0) {
+                subtopicList.appendChild(
+                    createElement("li", "", "No subtopics available")
+                );
+            }
+
+            topicCard.appendChild(subtopicList);
+            subjectContent.appendChild(topicCard);
+
+        });
+
+        subjectCard.appendChild(subjectContent);
+        subjectList.appendChild(subjectCard);
+
+    });
+
+    pageContent.appendChild(subjectList);
+
+    document.title = (data.title || "Roadmap") + " | DevTracker";
+}
+
+// Fetch roadmap from backend
+async function loadRoadmap() {
+
+    if (!roadmapId || !/^\d+$/.test(roadmapId)) {
+        showError("Invalid roadmap ID. Please select a roadmap from your dashboard.");
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "/api/roadmaps/" + encodeURIComponent(roadmapId)
+        );
+
+        if (!response.ok) {
+
+            if (response.status === 404) {
+                throw new Error("This roadmap does not exist.");
+            }
+
+            throw new Error("Server error while retrieving the roadmap.");
+        }
+
+        const result = await response.json();
+
+        // Parse JSON stored in database
+        let roadmapData = result.roadmap_json;
+
+        if (typeof roadmapData === "string") {
+            roadmapData = JSON.parse(roadmapData);
+        }
+
+        if (!roadmapData || typeof roadmapData !== "object") {
+            throw new Error("The saved roadmap data is invalid.");
+        }
+
+        // Use saved database metadata as fallback
+        roadmapData.title = roadmapData.title || result.title;
+        roadmapData.description =
+            roadmapData.description || result.description;
+        roadmapData.duration =
+            roadmapData.duration || result.duration;
+
+        renderRoadmap(roadmapData);
+
+    } catch (error) {
+
+        console.error("Roadmap loading error:", error);
+        showError(error.message || "Something went wrong.");
+
+    }
+}
+
+// Start
+loadRoadmap();
+
+</script>
+
+</body>
+</html>

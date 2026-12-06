@@ -55,4 +55,21 @@ public class RoadmapDAO {
 
 		return keyHolder.getKey().longValue();
 	}
+
+	public Map<String, Object> getRoadmapById(Long id) {
+
+		String sql = """
+				SELECT id, title, description, duration, roadmap_json
+				FROM roadmaps
+				WHERE id = ?
+				""";
+
+		List<Map<String, Object>> results = jdbcTemplate.queryForList(sql, id);
+
+		if (results.isEmpty()) {
+			return null;
+		}
+
+		return results.get(0);
+	}
 }

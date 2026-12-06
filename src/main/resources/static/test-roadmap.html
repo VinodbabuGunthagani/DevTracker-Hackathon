@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -212,75 +213,6 @@ body {
 	cursor: wait;
 }
 
-/* Results */
-.result-section {
-	max-width: 1000px;
-	margin-top: 35px;
-	display: none;
-}
-
-.result-section h2 {
-	font-size: 21px;
-	margin-bottom: 20px;
-}
-
-.result-card {
-	background: #111b2d;
-	border: 1px solid #25314a;
-	border-radius: 12px;
-	padding: 25px;
-}
-
-.result-card h3 {
-	font-size: 22px;
-	margin-bottom: 10px;
-}
-
-.result-card>p {
-	color: #94a3b8;
-	font-size: 14px;
-	line-height: 1.6;
-}
-
-.subject {
-	border: 1px solid #29354b;
-	border-radius: 9px;
-	margin-top: 16px;
-	overflow: hidden;
-}
-
-.subject summary {
-	padding: 17px;
-	background: #17233a;
-	cursor: pointer;
-	font-weight: bold;
-	font-size: 14px;
-}
-
-.subject-content {
-	padding: 18px;
-}
-
-.topic {
-	padding: 14px 0;
-	border-bottom: 1px solid #29354b;
-}
-
-.topic:last-child {
-	border-bottom: none;
-}
-
-.topic h4 {
-	font-size: 14px;
-	margin-bottom: 10px;
-}
-
-.subtopic {
-	color: #a5b4c8;
-	font-size: 13px;
-	padding: 6px 0 6px 15px;
-}
-
 #message {
 	color: #fca5a5;
 	margin-top: 15px;
@@ -332,28 +264,39 @@ body {
 
 	<div class="layout">
 
+		<!-- Sidebar -->
 		<aside class="sidebar">
+
 			<div class="logo">DevTracker.</div>
 
 			<div class="nav-label">Workspace</div>
 
-			<a href="dashboard.html" class="nav-item">⌂ <span>Dashboard</span></a>
-			<a href="test-roadmap.html" class="nav-item active">✦ <span>Create
-					Roadmap</span></a> <a href="dashboard.html" class="nav-item">▤ <span>My
-					Roadmaps</span></a> <a href="#" class="nav-item">◷ <span>Learning
-					Progress</span></a>
+			<a href="dashboard.html" class="nav-item"> ⌂ <span>Dashboard</span>
+			</a> <a href="test-roadmap.html" class="nav-item active"> ✦ <span>Create
+					Roadmap</span>
+			</a> <a href="dashboard.html#roadmaps" class="nav-item"> ▤ <span>My
+					Roadmaps</span>
+			</a> <a href="#" class="nav-item"> ◷ <span>Learning Progress</span>
+			</a>
 
 			<div class="sidebar-bottom">
+
 				<div class="user-profile">
+
 					<div class="avatar">S</div>
+
 					<div class="user-info">
 						<p>Student</p>
 						<span>Free Account</span>
 					</div>
+
 				</div>
+
 			</div>
+
 		</aside>
 
+		<!-- Main Content -->
 		<main class="main">
 
 			<header class="topbar">
@@ -362,35 +305,46 @@ body {
 			</header>
 
 			<section class="heading">
+
 				<h1>Build your learning journey ✨</h1>
+
 				<p>Tell us what you want to learn. DevTracker AI will create a
 					personalized roadmap based on your goals and available time.</p>
+
 			</section>
 
+			<!-- Roadmap Form -->
 			<section class="generator-card">
+
 				<h2>Roadmap Details</h2>
+
 				<p class="card-description">Provide your learning preferences to
 					get started.</p>
 
 				<form id="roadmapForm">
 
 					<div class="form-group">
+
 						<label for="goal">What do you want to learn?</label> <input
 							id="goal" type="text"
 							placeholder="e.g. Java Full Stack Development" required>
+
 					</div>
 
 					<div class="form-row">
 
 						<div class="form-group">
+
 							<label for="level">Current Skill Level</label> <select id="level">
 								<option>Beginner</option>
 								<option>Intermediate</option>
 								<option>Advanced</option>
 							</select>
+
 						</div>
 
 						<div class="form-group">
+
 							<label for="duration">Learning Duration</label> <select
 								id="duration">
 								<option value="1 month">1 Month</option>
@@ -399,13 +353,16 @@ body {
 								<option value="6 months">6 Months</option>
 								<option value="12 months">12 Months</option>
 							</select>
+
 						</div>
 
 					</div>
 
 					<div class="form-group">
+
 						<label for="hours">Daily Study Hours</label> <input id="hours"
 							type="number" min="1" max="16" value="2" required>
+
 					</div>
 
 					<button type="submit" class="primary-btn" id="generateBtn">
@@ -414,11 +371,7 @@ body {
 					<p id="message"></p>
 
 				</form>
-			</section>
 
-			<section class="result-section" id="resultSection">
-				<h2>Your AI-Generated Roadmap</h2>
-				<div class="result-card" id="result"></div>
 			</section>
 
 		</main>
@@ -426,122 +379,106 @@ body {
 	</div>
 
 	<script>
+
+// Login protection
 if (sessionStorage.getItem("devtracker_logged_in") !== "true") {
     window.location.href = "/";
 }
 
+// Elements
 const form = document.getElementById("roadmapForm");
-const result = document.getElementById("result");
 const button = document.getElementById("generateBtn");
 const message = document.getElementById("message");
-const resultSection = document.getElementById("resultSection");
 
+// Generate roadmap
 form.addEventListener("submit", async function(event) {
+
     event.preventDefault();
 
     button.disabled = true;
     button.textContent = "Generating your roadmap...";
-    message.textContent = "DevTracker AI is creating your learning path...";
-    resultSection.style.display = "none";
 
+    message.style.color = "#a5b4fc";
+    message.textContent =
+        "DevTracker AI is creating and saving your learning path...";
+
+    // Collect form data
     const requestData = {
-        goal: document.getElementById("goal").value,
+
+        goal: document.getElementById("goal").value.trim(),
+
         currentLevel: document.getElementById("level").value,
+
         duration: document.getElementById("duration").value,
+
         dailyHours: document.getElementById("hours").value
+
     };
 
     try {
+
+        // Send request to Spring Boot
         const response = await fetch("/api/roadmaps/generate", {
+
             method: "POST",
+
             headers: {
                 "Content-Type": "application/json"
             },
+
             body: JSON.stringify(requestData)
+
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(JSON.stringify(data));
+
+            throw new Error(
+                data.message ||
+                data.error ||
+                "Roadmap generation failed."
+            );
+
         }
 
-        const roadmap = typeof data === "string"
-            ? JSON.parse(data)
-            : data;
+        // Check whether backend returned saved roadmap ID
+        if (!data.id) {
 
-        renderRoadmap(roadmap);
+            throw new Error(
+                "Roadmap saved, but its ID was not returned."
+            );
 
-        resultSection.style.display = "block";
-        message.textContent = "Roadmap generated successfully!";
+        }
+
         message.style.color = "#86efac";
 
+        message.textContent =
+            "Roadmap created successfully! Opening it...";
+
+        // Redirect to saved roadmap details
+        window.location.href =
+            "/roadmap.html?id=" + encodeURIComponent(data.id);
+
     } catch (error) {
+
+        console.error("Roadmap generation error:", error);
+
         message.style.color = "#fca5a5";
-        message.textContent = "Error: " + error.message;
+
+        message.textContent =
+            "Error: " + error.message;
+
     } finally {
+
         button.disabled = false;
+
         button.textContent = "✦ Generate My Roadmap";
+
     }
+
 });
 
-function renderRoadmap(roadmap) {
-    result.replaceChildren();
-
-    const title = document.createElement("h3");
-    title.textContent = roadmap.title || "Your Learning Roadmap";
-
-    const description = document.createElement("p");
-    description.textContent = roadmap.description || "";
-
-    const duration = document.createElement("p");
-    duration.style.marginTop = "12px";
-    duration.style.color = "#a5b4fc";
-    duration.textContent = "Duration: " + (roadmap.duration || "Not specified");
-
-    result.append(title, description, duration);
-
-    (roadmap.subjects || []).forEach((subject, index) => {
-        const details = document.createElement("details");
-        details.className = "subject";
-        details.open = index === 0;
-
-        const summary = document.createElement("summary");
-        summary.textContent = subject.name;
-
-        const content = document.createElement("div");
-        content.className = "subject-content";
-
-        if (subject.description) {
-            const desc = document.createElement("p");
-            desc.textContent = subject.description;
-            desc.style.color = "#94a3b8";
-            desc.style.fontSize = "13px";
-            content.appendChild(desc);
-        }
-
-        (subject.topics || []).forEach(topic => {
-            const topicDiv = document.createElement("div");
-            topicDiv.className = "topic";
-
-            const topicTitle = document.createElement("h4");
-            topicTitle.textContent = topic.name;
-            topicDiv.appendChild(topicTitle);
-
-            (topic.subtopics || []).forEach(subtopic => {
-                const item = document.createElement("div");
-                item.className = "subtopic";
-                item.textContent = "• " + subtopic;
-                topicDiv.appendChild(item);
-            });
-
-            content.appendChild(topicDiv);
-        });
-
-        details.append(summary, content);
-        result.appendChild(details);
-    });
-}
 </script>
 
 </body>
