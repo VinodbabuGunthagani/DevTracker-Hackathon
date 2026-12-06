@@ -300,6 +300,27 @@ body {
 		flex-direction: column;
 	}
 }
+.roadmap-card {
+    position: relative;
+}
+
+.roadmap-download-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #35415a;
+    border-radius: 8px;
+    background: #252d52;
+    color: #a5b4fc;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.roadmap-download-btn:hover {
+    background: #4338ca;
+}
 </style>
 </head>
 
@@ -409,8 +430,8 @@ body {
 
 	</div>
 
-	<script>
 
+	<script>
 // Login guard
 if (sessionStorage.getItem("devtracker_logged_in") !== "true") {
     window.location.href = "/";
@@ -424,14 +445,12 @@ document.getElementById("currentDate").textContent =
         year: "numeric"
     });
 
-// Load saved roadmaps from Aiven
+// Load saved roadmaps
 async function loadRoadmaps() {
-
     const roadmapList = document.getElementById("roadmapList");
     const totalRoadmaps = document.getElementById("totalRoadmaps");
 
     try {
-
         const response = await fetch("/api/roadmaps");
 
         if (!response.ok) {
@@ -439,34 +458,21 @@ async function loadRoadmaps() {
         }
 
         const roadmaps = await response.json();
-
         roadmapList.replaceChildren();
-
         totalRoadmaps.textContent = roadmaps.length;
 
-        // No roadmaps found
         if (roadmaps.length === 0) {
-
             const empty = document.createElement("div");
             empty.className = "empty";
-
-            const heading = document.createElement("h3");
-            heading.textContent = "No roadmaps yet";
-
-            const description = document.createElement("p");
-            description.textContent =
-                "Create your first AI-powered learning roadmap.";
-
-            empty.append(heading, description);
-
+            empty.innerHTML = `
+                <h3>No roadmaps yet</h3>
+                <p>Create your first AI-powered learning roadmap.</p>
+            `;
             roadmapList.appendChild(empty);
-
             return;
         }
 
-        // Display saved roadmaps
         roadmaps.forEach(roadmap => {
-
             const card = document.createElement("div");
             card.className = "roadmap-card";
 
@@ -479,38 +485,43 @@ async function loadRoadmaps() {
 
             const description = document.createElement("p");
             description.textContent =
-                roadmap.description ||
-                "Your personalized learning roadmap.";
+                roadmap.description || "Your personalized learning roadmap.";
 
             const meta = document.createElement("div");
             meta.className = "roadmap-meta";
 
             const duration = document.createElement("span");
-            duration.textContent =
-                roadmap.duration || "Duration unavailable";
+            duration.textContent = roadmap.duration || "Duration unavailable";
 
             const status = document.createElement("span");
             status.textContent = "Saved";
 
             meta.append(duration, status);
 
-            card.append(icon, title, description, meta);
+            // Download PDF button
+            const downloadButton = document.createElement("button");
+            downloadButton.className = "roadmap-download-btn";
+            downloadButton.type = "button";
+            downloadButton.title = "Download study book as PDF";
+            downloadButton.textContent = "↓";
+
+            downloadButton.addEventListener("click", event => {
+                event.stopPropagation();
+                downloadStudyBook(roadmap, downloadButton);
+            });
+
+            card.append(icon, title, description, meta, downloadButton);
 
             // Open selected roadmap
             card.addEventListener("click", () => {
-
                 window.location.href =
-                    "/roadmap.html?id=" +
-                    encodeURIComponent(roadmap.id);
-
+                    "/roadmap.html?id=" + encodeURIComponent(roadmap.id);
             });
 
             roadmapList.appendChild(card);
-
         });
 
     } catch (error) {
-
         const empty = document.createElement("div");
         empty.className = "empty";
 
@@ -521,17 +532,216 @@ async function loadRoadmaps() {
         description.textContent = error.message;
 
         empty.append(heading, description);
-
         roadmapList.replaceChildren(empty);
 
         console.error("Roadmap loading error:", error);
     }
 }
 
+
+// Generate or retrieve every lesson and create the PDF
+async function downloadStudyBook(roadmap, button) {
+    const originalText = button.textContent;
+
+    // Open immediately so the browser does not block the popup
+    const printWindow = window.open("", "_blank");
+
+    if (!printWindow) {
+        alert("Please allow pop-ups to download your study book.");
+        return;
+    }
+
+    button.disabled = true;
+
+    try {
+        button.textContent = "...";
+        printWindow.document.write("<p>Preparing your study book...</p>");
+
+        // Fetch complete roadmap details
+        const response = await fetch(
+            `/api/roadmaps/${encodeURIComponent(roadmap.id)}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Could not load roadmap details.");
+        }
+
+        const roadmapData = await response.json();
+
+        let data = roadmapData.roadmap_json;
+
+        if (typeof data === "string") {
+            data = JSON.parse(data);
+        }
+
+        if (!data || !Array.isArray(data.subjects)) {
+            throw new Error("Invalid roadmap structure.");
+        }
+
+        // Collect all subtopics
+        const tasks = [];
+
+        data.subjects.forEach(subject => {
+            (subject.topics || []).forEach(topic => {
+                (topic.subtopics || []).forEach(subtopic => {
+                    tasks.push({
+                        subject: subject.name,
+                        topic: topic.name,
+                        subtopic: subtopic
+                    });
+                });
+            });
+        });
+
+        if (tasks.length === 0) {
+            throw new Error("No subtopics found in this roadmap.");
+        }
+
+        const lessons = [];
+        const collectedStyles = new Set();
+
+        // Generate sequentially; backend cache reuses existing lessons
+        for (let i = 0; i < tasks.length; i++) {
+            const task = tasks[i];
+
+            button.textContent = `${i + 1}/${tasks.length}`;
+
+            const lessonResponse = await fetch("/api/learning/generate", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    subject: task.subject,
+                    topic: task.topic,
+                    subtopic: task.subtopic,
+                    currentLevel: "Beginner"
+                })
+            });
+
+            if (!lessonResponse.ok) {
+                throw new Error(
+                    `Failed to generate lesson: ${task.subtopic}`
+                );
+            }
+
+            const html = await lessonResponse.text();
+            const parser = new DOMParser();
+            const lessonDocument = parser.parseFromString(html, "text/html");
+
+            // Preserve styles from generated lessons
+            lessonDocument.querySelectorAll("style").forEach(style => {
+                collectedStyles.add(style.textContent);
+            });
+
+            // Extract lesson content
+            const content =
+                lessonDocument.body.innerHTML.trim() ||
+                lessonDocument.documentElement.innerHTML;
+
+            lessons.push({
+                subject: task.subject,
+                topic: task.topic,
+                subtopic: task.subtopic,
+                content: content
+            });
+        }
+
+        // Build combined study book
+        const lessonHTML = lessons.map((lesson, index) => `
+            <section class="book-chapter">
+                <h1>${escapeHTML(lesson.subtopic)}</h1>
+                <p class="chapter-info">
+                    ${escapeHTML(lesson.subject)} /
+                    ${escapeHTML(lesson.topic)}
+                </p>
+                ${lesson.content}
+            </section>
+        `).join("");
+
+        const styles = [...collectedStyles].join("\n");
+
+        const safeTitle = (data.title || roadmap.title || "Study Book")
+            .replace(/[<>]/g, "");
+
+        printWindow.document.open();
+        printWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <title>${escapeHTML(safeTitle)}</title>
+                <style>
+                    ${styles}
+
+                    @media print {
+                        .book-chapter {
+                            break-before: page;
+                        }
+
+                        .book-chapter:first-child {
+                            break-before: auto;
+                        }
+
+                        body {
+                            -webkit-print-color-adjust: exact;
+                            print-color-adjust: exact;
+                        }
+                    }
+
+                    .chapter-info {
+                        color: #64748b;
+                        margin-bottom: 25px;
+                    }
+                </style>
+            </head>
+            <body>
+                <h1>${escapeHTML(safeTitle)}</h1>
+                <p>Complete AI-generated study book</p>
+                ${lessonHTML}
+            </body>
+            </html>
+        `);
+        printWindow.document.close();
+
+        printWindow.onload = () => {
+            printWindow.focus();
+            printWindow.print();
+        };
+
+        button.textContent = "✓";
+
+    } catch (error) {
+        printWindow.close();
+        alert(error.message);
+        console.error("Study book generation error:", error);
+
+    } finally {
+        button.disabled = false;
+
+        setTimeout(() => {
+            button.textContent = originalText;
+        }, 2500);
+    }
+}
+
+
+// Escape text used in the generated book title and headings
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+
 // Run when dashboard loads
 loadRoadmaps();
-
 </script>
+
 
 </body>
 </html>

@@ -1,9 +1,15 @@
 <!DOCTYPE html>
+
 <html lang="en">
+
 <head>
+
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>DevTracker | Roadmap</title>
+
 <style>
 * {
 	margin: 0;
@@ -371,229 +377,693 @@ body {
 		padding: 16px
 	}
 }
-</style>
-</head>
-<body>
-	<div class="layout">
-		<aside class="sidebar">
-			<div class="logo">DevTracker.</div>
-			<div class="nav-label">Workspace</div>
-			<a href="dashboard.html" class="nav-item">⌂ <span>Dashboard</span></a>
-			<a href="test-roadmap.html" class="nav-item">✦ <span>Create
-					Roadmap</span></a> <a href="dashboard.html#roadmaps" class="nav-item active">▤
-				<span>My Roadmaps</span>
-			</a> <a href="#" class="nav-item">◷ <span>Learning Progress</span></a>
-			<div class="sidebar-bottom">
-				<div class="user-profile">
-					<div class="avatar">S</div>
-					<div class="user-info">
-						<p>Student</p>
-						<span>Free Account</span>
-					</div>
-				</div>
-			</div>
-		</aside>
-		<main class="main">
-			<a href="dashboard.html" class="back-link">← Back to Dashboard</a>
-			<div id="pageContent">
-				<div class="state-message">Loading your roadmap...</div>
-			</div>
-		</main>
-	</div>
-	<script>
-// Login protection
-if (sessionStorage.getItem("devtracker_logged_in") !== "true") {
-    window.location.href = "/";
+
+.study-book-action {
+	margin-top: 20px;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	flex-wrap: wrap;
 }
+
+.study-book-btn {
+	background: #6366f1;
+	color: #fff;
+	border: 0;
+	border-radius: 8px;
+	padding: 12px 18px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.study-book-btn:hover {
+	background: #4f46e5;
+}
+
+.study-book-btn:disabled {
+	opacity: .65;
+	cursor: wait;
+}
+
+.study-book-hint {
+	color: #94a3b8;
+	font-size: 12px;
+}
+</style>
+
+</head>
+
+<body>
+
+	<div class="layout">
+
+		<aside class="sidebar">
+
+			<div class="logo">DevTracker.</div>
+
+			<div class="nav-label">Workspace</div>
+
+			<a href="dashboard.html" class="nav-item">⌂ <span>Dashboard</span></a>
+
+			<a href="test-roadmap.html" class="nav-item">✦ <span>Create
+
+					Roadmap</span></a> <a href="dashboard.html#roadmaps" class="nav-item active">▤
+
+				<span>My Roadmaps</span>
+
+			</a> <a href="#" class="nav-item">◷ <span>Learning Progress</span></a>
+
+			<div class="sidebar-bottom">
+
+				<div class="user-profile">
+
+					<div class="avatar">S</div>
+
+					<div class="user-info">
+
+						<p>Student</p>
+
+						<span>Free Account</span>
+
+					</div>
+
+				</div>
+
+			</div>
+
+		</aside>
+
+		<main class="main">
+
+			<a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+
+			<div id="pageContent">
+
+				<div class="state-message">Loading your roadmap...</div>
+
+			</div>
+
+		</main>
+
+	</div>
+
+	<script>
+
+// Login protection
+
+if (sessionStorage.getItem("devtracker_logged_in") !== "true") {
+
+    window.location.href = "/";
+
+}
+
+
 
 const params = new URLSearchParams(window.location.search);
+
 const roadmapId = params.get("id");
+
 const pageContent = document.getElementById("pageContent");
 
+
+
 function createElement(tag, className, text) {
+
     const element = document.createElement(tag);
+
     if (className) element.className = className;
+
     if (text !== undefined) element.textContent = text;
+
     return element;
+
 }
+
+
 
 function showError(message) {
+
     pageContent.replaceChildren();
+
     const box = createElement("div", "state-message");
+
     box.append(
+
         createElement("h2", "", "Unable to load roadmap"),
+
         createElement("p", "", message)
+
     );
+
     const back = createElement("a", "back-link", "Return to Dashboard");
+
     back.href = "dashboard.html";
+
     back.style.marginTop = "20px";
+
     box.appendChild(back);
+
     pageContent.appendChild(box);
+
 }
+
+
 
 function renderRoadmap(data) {
+
     pageContent.replaceChildren();
 
+
+
     const header = createElement("section", "roadmap-header");
+
     header.append(
+
         createElement("div", "roadmap-label", "YOUR LEARNING ROADMAP"),
+
         createElement("h1", "", data.title || "Untitled Roadmap"),
+
         createElement("p", "", data.description || "Your personalized learning journey.")
+
     );
+
     const info = createElement("div", "roadmap-info");
+
     info.appendChild(createElement("span", "info-chip", "Duration: " + (data.duration || "Not specified")));
+
     header.appendChild(info);
+
+    const bookAction = createElement("div", "study-book-action");
+    const bookButton = createElement("button", "study-book-btn", "✦ Generate Complete Study Book");
+    bookButton.type = "button";
+    const bookHint = createElement("span", "study-book-hint",
+        "Generate lessons for every subtopic and save the complete book in this browser.");
+    bookButton.addEventListener("click", () => generateStudyBook(data, bookButton));
+    bookAction.append(bookButton, bookHint);
+    header.appendChild(bookAction);
+
     pageContent.appendChild(header);
 
+
+
     const subjects = Array.isArray(data.subjects) ? data.subjects : [];
+
     let topicCount = 0;
+
     let subtopicCount = 0;
+
     subjects.forEach(subject => {
+
         const topics = Array.isArray(subject.topics) ? subject.topics : [];
+
         topicCount += topics.length;
+
         topics.forEach(topic => {
+
             if (Array.isArray(topic.subtopics)) subtopicCount += topic.subtopics.length;
+
         });
+
     });
+
+
 
     const overview = createElement("section", "overview");
+
     [["Total Subjects", subjects.length], ["Total Topics", topicCount], ["Total Subtopics", subtopicCount]].forEach(stat => {
+
         const card = createElement("div", "overview-card");
+
         card.append(createElement("span", "", stat[0]), createElement("h2", "", stat[1]));
+
         overview.appendChild(card);
+
     });
+
     pageContent.appendChild(overview);
+
     pageContent.appendChild(createElement("h2", "section-title", "Your Learning Path"));
 
+
+
     const subjectList = createElement("div", "subject-list");
+
     if (subjects.length === 0) {
+
         subjectList.appendChild(createElement("div", "state-message", "No subjects were found in this roadmap."));
+
     }
 
+
+
     subjects.forEach((subject, index) => {
+
         const subjectCard = createElement("div", "subject-card");
+
         const heading = createElement("button", "subject-heading");
+
         heading.type = "button";
+
         const headingText = createElement("div");
+
         const title = createElement("h3");
+
         title.append(
+
             createElement("span", "subject-number", "SUBJECT " + (index + 1)),
+
             document.createTextNode(subject.name || "Untitled Subject")
+
         );
+
         const topics = Array.isArray(subject.topics) ? subject.topics : [];
+
         headingText.append(title, createElement("p", "", topics.length + " topics"));
+
         heading.append(headingText, createElement("span", "arrow", "⌄"));
+
         heading.addEventListener("click", () => subjectCard.classList.toggle("open"));
+
         subjectCard.appendChild(heading);
 
+
+
         const subjectContent = createElement("div", "subject-content");
+
         topics.forEach((topic, topicIndex) => {
+
             const topicCard = createElement("div", "topic-card");
+
             topicCard.appendChild(createElement("h4", "", (topicIndex + 1) + ". " + (topic.name || "Untitled Topic")));
+
             const subtopicList = createElement("ul", "subtopic-list");
+
             const subtopics = Array.isArray(topic.subtopics) ? topic.subtopics : [];
 
+
+
             subtopics.forEach(subtopic => {
+
                 const item = createElement("li");
+
                 const button = createElement("button", "subtopic-btn", "✦ " + subtopic);
+
                 button.type = "button";
+
                 button.addEventListener("click", () => generateLesson(subject.name, topic.name, subtopic, button));
+
                 item.appendChild(button);
+
                 subtopicList.appendChild(item);
+
             });
 
+
+
             if (subtopics.length === 0) subtopicList.appendChild(createElement("li", "", "No subtopics available"));
+
             topicCard.appendChild(subtopicList);
+
             subjectContent.appendChild(topicCard);
+
         });
+
         subjectCard.appendChild(subjectContent);
+
         subjectList.appendChild(subjectCard);
+
     });
+
     pageContent.appendChild(subjectList);
+
     document.title = (data.title || "Roadmap") + " | DevTracker";
+
 }
+
+
 
 // Request HTML from Spring Boot, then open the dedicated lesson page.
 
-async function generateLesson(subject, topic, subtopic, button) {
+
+
+
+const STUDY_BOOK_DB = "devtracker-study-books";
+const STUDY_BOOK_STORE = "books";
+
+function openStudyBookDB() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open(STUDY_BOOK_DB, 1);
+        request.onupgradeneeded = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains(STUDY_BOOK_STORE)) {
+                db.createObjectStore(STUDY_BOOK_STORE, { keyPath: "id" });
+            }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+}
+
+async function saveStudyBook(book) {
+    const db = await openStudyBookDB();
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(STUDY_BOOK_STORE, "readwrite");
+        tx.objectStore(STUDY_BOOK_STORE).put(book);
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { db.close(); reject(tx.error); };
+    });
+}
+
+async function getStudyBooks() {
+    const db = await openStudyBookDB();
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(STUDY_BOOK_STORE, "readonly");
+        const request = tx.objectStore(STUDY_BOOK_STORE).getAll();
+        request.onsuccess = () => {
+            db.close();
+            resolve(request.result || []);
+        };
+        request.onerror = () => { db.close(); reject(request.error); };
+    });
+}
+
+function openStudyBook(book) {
+    const blob = new Blob([book.html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const tab = window.open(url, "_blank");
+    if (!tab) {
+        URL.revokeObjectURL(url);
+        alert("Your browser blocked the new tab. Allow pop-ups for this site and try again.");
+    }
+}
+
+
+function escapeBookText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+}
+
+function buildStudyBookHTML(title, lessonPages) {
+    const styles = new Set();
+    const sections = [];
+
+    lessonPages.forEach((lesson, index) => {
+        const parsed = new DOMParser().parseFromString(lesson.html, "text/html");
+        parsed.querySelectorAll("script").forEach(node => node.remove());
+        parsed.querySelectorAll("style").forEach(node => {
+            if (node.textContent.trim()) styles.add(node.textContent);
+        });
+        const bodyContent = parsed.body ? parsed.body.innerHTML : lesson.html;
+        sections.push(`
+            <section class="book-chapter">
+                <div class="chapter-label">LESSON ${index + 1}</div>
+                <h1 class="chapter-title">${escapeBookText(lesson.subtopic)}</h1>
+                <p class="chapter-meta">${escapeBookText(lesson.subject)} · ${escapeBookText(lesson.topic)}</p>
+                <div class="chapter-content">${bodyContent}</div>
+            </section>
+        `);
+    });
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escapeBookText(title)} | DevTracker Study Book</title>
+<style>
+${Array.from(styles).join("\n")}
+.book-cover { padding: 52px 7%; background: #111b2d; border-bottom: 2px solid #6366f1; }
+.book-cover h1 { font-size: 2rem; margin-bottom: 10px; }
+.book-cover p, .chapter-meta { color: #94a3b8; }
+.book-chapter { max-width: 1000px; margin: 34px auto; padding: 34px; background: #111b2d; border: 1px solid #293653; border-radius: 14px; }
+.chapter-label { color: #a5b4fc; font-size: 11px; letter-spacing: 1px; margin-bottom: 10px; }
+.chapter-title { font-size: 25px; margin-bottom: 8px; }
+.chapter-meta { margin-bottom: 25px; font-size: 13px; }
+.chapter-content { overflow-wrap: anywhere; }
+@media print {
+  body { background: #fff !important; color: #111 !important; }
+  .book-cover, .book-chapter { background: #fff !important; color: #111 !important; border-color: #ddd !important; }
+  .book-chapter { break-before: page; page-break-before: always; box-shadow: none; }
+  .book-cover { break-after: page; page-break-after: always; }
+}
+</style>
+</head>
+<body>
+<header class="book-cover">
+    <h1>${escapeBookText(title)}</h1>
+    <p>Personalized study book generated by DevTracker</p>
+    <p>${lessonPages.length} lessons · Beginner level</p>
+</header>
+<main>${sections.join("\n")}</main>
+</body>
+</html>`;
+}
+
+async function generateStudyBook(roadmap, button) {
+    const subjects = Array.isArray(roadmap.subjects) ? roadmap.subjects : [];
+    const lessons = [];
+
+    subjects.forEach(subject => {
+        (Array.isArray(subject.topics) ? subject.topics : []).forEach(topic => {
+            (Array.isArray(topic.subtopics) ? topic.subtopics : []).forEach(subtopic => {
+                lessons.push({ subject: subject.name || "General", topic: topic.name || "Topic", subtopic });
+            });
+        });
+    });
+
+    if (!lessons.length) {
+        alert("This roadmap has no subtopics to turn into a study book.");
+        return;
+    }
+
+    // Open the tab immediately so the browser does not block it after async generation.
+    const bookTab = window.open("about:blank", "_blank");
+    if (!bookTab) {
+        alert("Allow pop-ups for this site, then click Generate Complete Study Book again.");
+        return;
+    }
+
     const originalText = button.textContent;
-    const currentLevel = "Beginner";
-
     button.disabled = true;
-    button.textContent = "Generating lesson...";
-
-    const lessonData = {
-        subject,
-        topic,
-        subtopic,
-        currentLevel
-    };
 
     try {
-        const response = await fetch("/api/learning/generate", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(lessonData)
-        });
+        const generatedPages = [];
+        for (let i = 0; i < lessons.length; i++) {
+            const lesson = lessons[i];
+            button.textContent = `Generating ${i + 1}/${lessons.length}...`;
 
-        const html = await response.text();
+            const response = await fetch("/api/learning/generate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    subject: lesson.subject,
+                    topic: lesson.topic,
+                    subtopic: lesson.subtopic,
+                    currentLevel: "Beginner"
+                })
+            });
 
-        if (!response.ok) {
-            throw new Error(html || "Lesson generation failed.");
+            const html = await response.text();
+            if (!response.ok) {
+                throw new Error(html || `Could not generate lesson: ${lesson.subtopic}`);
+            }
+            if (!html.trim().toLowerCase().startsWith("<!doctype html") &&
+                !html.trim().toLowerCase().startsWith("<html")) {
+                throw new Error(`Invalid lesson response for "${lesson.subtopic}".`);
+            }
+            generatedPages.push({ ...lesson, html });
         }
 
-        if (!html.trim().toLowerCase().startsWith("<!doctype html") &&
-            !html.trim().toLowerCase().startsWith("<html")) {
-            throw new Error("Server did not return a valid HTML lesson.");
-        }
+        const bookTitle = (roadmap.title || "DevTracker") + " Study Book";
+        const book = {
+            id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8),
+            title: bookTitle,
+            roadmapId: String(roadmapId),
+            lessonCount: generatedPages.length,
+            createdAt: new Date().toISOString(),
+            html: buildStudyBookHTML(bookTitle, generatedPages)
+        };
 
-        // Keep HTML for immediate display.
-        sessionStorage.setItem("devtracker_current_lesson_html", html);
-        sessionStorage.setItem("devtracker_current_lesson_title", subtopic);
-        sessionStorage.setItem("devtracker_return_roadmap", window.location.href);
-
-        // Keep lesson details for database retrieval after refresh.
-        const params = new URLSearchParams(lessonData);
-
-        window.location.href = "lesson.html?" + params.toString();
-
+        await saveStudyBook(book);
+        const blobUrl = URL.createObjectURL(new Blob([book.html], { type: "text/html;charset=utf-8" }));
+        bookTab.location.href = blobUrl;
+        button.textContent = "✓ Study Book Saved";
+        setTimeout(() => {
+            button.disabled = false;
+            button.textContent = originalText;
+        }, 2500);
     } catch (error) {
-        console.error("Lesson generation error:", error);
-        alert("Unable to open lesson: " + error.message);
-
+        console.error("Study book generation error:", error);
+        bookTab.close();
+        alert("Unable to generate the complete study book: " + error.message);
         button.disabled = false;
         button.textContent = originalText;
     }
 }
 
-async function loadRoadmap() {
-    if (!roadmapId || !/^\d+$/.test(roadmapId)) {
-        showError("Invalid roadmap ID. Please select a roadmap from your dashboard.");
-        return;
-    }
+
+async function generateLesson(subject, topic, subtopic, button) {
+
+    const originalText = button.textContent;
+
+    const currentLevel = "Beginner";
+
+
+
+    button.disabled = true;
+
+    button.textContent = "Generating lesson...";
+
+
+
+    const lessonData = {
+
+        subject,
+
+        topic,
+
+        subtopic,
+
+        currentLevel
+
+    };
+
+
+
     try {
-        const response = await fetch("/api/roadmaps/" + encodeURIComponent(roadmapId));
+
+        const response = await fetch("/api/learning/generate", {
+
+            method: "POST",
+
+            headers: {
+
+                "Content-Type": "application/json"
+
+            },
+
+            body: JSON.stringify(lessonData)
+
+        });
+
+
+
+        const html = await response.text();
+
+
+
         if (!response.ok) {
-            if (response.status === 404) throw new Error("This roadmap does not exist.");
-            throw new Error("Server error while retrieving the roadmap.");
+
+            throw new Error(html || "Lesson generation failed.");
+
         }
-        const result = await response.json();
-        let roadmapData = result.roadmap_json;
-        if (typeof roadmapData === "string") roadmapData = JSON.parse(roadmapData);
-        if (!roadmapData || typeof roadmapData !== "object") throw new Error("The saved roadmap data is invalid.");
-        roadmapData.title = roadmapData.title || result.title;
-        roadmapData.description = roadmapData.description || result.description;
-        roadmapData.duration = roadmapData.duration || result.duration;
-        renderRoadmap(roadmapData);
+
+
+
+        if (!html.trim().toLowerCase().startsWith("<!doctype html") &&
+
+            !html.trim().toLowerCase().startsWith("\<html")) {
+
+            throw new Error("Server did not return a valid HTML lesson.");
+
+        }
+
+
+
+        // Keep HTML for immediate display.
+
+        sessionStorage.setItem("devtracker_current_lesson_html", html);
+
+        sessionStorage.setItem("devtracker_current_lesson_title", subtopic);
+
+        sessionStorage.setItem("devtracker_return_roadmap", window.location.href);
+
+
+
+        // Keep lesson details for database retrieval after refresh.
+
+        const params = new URLSearchParams(lessonData);
+
+
+
+        window.location.href = "lesson.html?" + params.toString();
+
+
+
     } catch (error) {
-        console.error("Roadmap loading error:", error);
-        showError(error.message || "Something went wrong.");
+
+        console.error("Lesson generation error:", error);
+
+        alert("Unable to open lesson: " + error.message);
+
+
+
+        button.disabled = false;
+
+        button.textContent = originalText;
+
     }
+
 }
 
+
+
+async function loadRoadmap() {
+
+    if (!roadmapId || !/^\d+$/.test(roadmapId)) {
+
+        showError("Invalid roadmap ID. Please select a roadmap from your dashboard.");
+
+        return;
+
+    }
+
+    try {
+
+        const response = await fetch("/api/roadmaps/" + encodeURIComponent(roadmapId));
+
+        if (!response.ok) {
+
+            if (response.status === 404) throw new Error("This roadmap does not exist.");
+
+            throw new Error("Server error while retrieving the roadmap.");
+
+        }
+
+        const result = await response.json();
+
+        let roadmapData = result.roadmap_json;
+
+        if (typeof roadmapData === "string") roadmapData = JSON.parse(roadmapData);
+
+        if (!roadmapData || typeof roadmapData !== "object") throw new Error("The saved roadmap data is invalid.");
+
+        roadmapData.title = roadmapData.title || result.title;
+
+        roadmapData.description = roadmapData.description || result.description;
+
+        roadmapData.duration = roadmapData.duration || result.duration;
+
+        renderRoadmap(roadmapData);
+
+    } catch (error) {
+
+        console.error("Roadmap loading error:", error);
+
+        showError(error.message || "Something went wrong.");
+
+    }
+
+}
+
+
+
 loadRoadmap();
+
 </script>
+
 </body>
+
 </html>
+ 	
