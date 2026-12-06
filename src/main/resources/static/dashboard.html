@@ -1,0 +1,537 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevTracker | Dashboard</title>
+
+<style>
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+	font-family: Arial, sans-serif;
+}
+
+body {
+	background: #090d18;
+	color: #f8fafc;
+	min-height: 100vh;
+}
+
+.layout {
+	display: flex;
+	min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+	width: 245px;
+	background: #101728;
+	border-right: 1px solid #202b40;
+	padding: 28px 18px;
+	display: flex;
+	flex-direction: column;
+}
+
+.logo {
+	font-size: 25px;
+	font-weight: bold;
+	color: #818cf8;
+	padding: 0 12px;
+	margin-bottom: 45px;
+}
+
+.nav-label {
+	color: #64748b;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	padding: 0 12px;
+	margin-bottom: 14px;
+}
+
+.nav-item {
+	display: block;
+	padding: 13px 14px;
+	border-radius: 8px;
+	color: #aebbd0;
+	text-decoration: none;
+	margin-bottom: 8px;
+	font-size: 14px;
+}
+
+.nav-item.active, .nav-item:hover {
+	background: #222d49;
+	color: #a5b4fc;
+}
+
+.sidebar-bottom {
+	margin-top: auto;
+}
+
+.user-profile {
+	border-top: 1px solid #263149;
+	padding: 20px 10px 0;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.avatar {
+	background: #4338ca;
+	width: 38px;
+	height: 38px;
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	font-weight: bold;
+}
+
+.user-info p {
+	font-size: 13px;
+	font-weight: bold;
+}
+
+.user-info span {
+	color: #8290a8;
+	font-size: 11px;
+}
+
+/* Main */
+.main {
+	flex: 1;
+	padding: 35px 45px;
+	min-width: 0;
+}
+
+.topbar {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 42px;
+}
+
+.topbar h2 {
+	font-size: 23px;
+}
+
+.topbar p {
+	color: #8290a8;
+	font-size: 13px;
+	margin-top: 7px;
+}
+
+.date {
+	color: #94a3b8;
+	font-size: 13px;
+}
+
+.welcome h1 {
+	font-size: 31px;
+	margin-bottom: 10px;
+}
+
+.welcome p {
+	color: #94a3b8;
+	line-height: 1.6;
+}
+
+/* Stats */
+.stats {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 18px;
+	margin: 30px 0 40px;
+}
+
+.stat-card {
+	background: #111b2d;
+	border: 1px solid #25314a;
+	padding: 22px;
+	border-radius: 12px;
+}
+
+.stat-card span {
+	color: #94a3b8;
+	font-size: 13px;
+}
+
+.stat-card h2 {
+	font-size: 29px;
+	margin-top: 13px;
+}
+
+/* Roadmaps */
+.section-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 20px;
+}
+
+.section-header h2 {
+	font-size: 20px;
+}
+
+.primary-btn {
+	background: #6366f1;
+	color: white;
+	border: none;
+	padding: 12px 19px;
+	border-radius: 8px;
+	font-weight: bold;
+	cursor: pointer;
+	text-decoration: none;
+	font-size: 13px;
+}
+
+.primary-btn:hover {
+	background: #4f46e5;
+}
+
+.roadmaps {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: 18px;
+}
+
+.roadmap-card {
+	background: #111b2d;
+	border: 1px solid #25314a;
+	border-radius: 12px;
+	padding: 22px;
+	transition: 0.2s;
+	cursor: pointer;
+}
+
+.roadmap-card:hover {
+	border-color: #6366f1;
+	transform: translateY(-3px);
+}
+
+.roadmap-icon {
+	width: 42px;
+	height: 42px;
+	border-radius: 10px;
+	display: grid;
+	place-items: center;
+	background: #252d52;
+	color: #a5b4fc;
+	font-size: 20px;
+	margin-bottom: 18px;
+}
+
+.roadmap-card h3 {
+	font-size: 16px;
+	margin-bottom: 10px;
+	overflow-wrap: anywhere;
+}
+
+.roadmap-card p {
+	font-size: 12px;
+	color: #94a3b8;
+	line-height: 1.6;
+}
+
+.roadmap-meta {
+	border-top: 1px solid #29354b;
+	margin-top: 20px;
+	padding-top: 14px;
+	color: #8290a8;
+	font-size: 12px;
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.empty {
+	border: 1px dashed #35415a;
+	border-radius: 12px;
+	padding: 45px 20px;
+	text-align: center;
+	color: #94a3b8;
+	grid-column: 1/-1;
+}
+
+.empty h3 {
+	color: white;
+	margin-bottom: 10px;
+}
+
+@media ( max-width : 800px) {
+	.sidebar {
+		width: 75px;
+		padding: 25px 10px;
+	}
+	.logo {
+		font-size: 0;
+		padding: 0;
+		text-align: center;
+	}
+	.logo::after {
+		content: "D";
+		font-size: 25px;
+	}
+	.nav-label, .nav-item span, .user-info {
+		display: none;
+	}
+	.nav-item {
+		text-align: center;
+		padding: 14px 5px;
+	}
+	.main {
+		padding: 25px 18px;
+	}
+	.stats {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media ( max-width : 500px) {
+	.date {
+		display: none;
+	}
+	.section-header {
+		align-items: flex-start;
+		gap: 12px;
+		flex-direction: column;
+	}
+}
+</style>
+</head>
+
+<body>
+
+	<div class="layout">
+
+		<!-- Sidebar -->
+		<aside class="sidebar">
+
+			<div class="logo">DevTracker.</div>
+
+			<div class="nav-label">Workspace</div>
+
+			<a href="dashboard.html" class="nav-item active"> ⌂ <span>Dashboard</span>
+			</a> <a href="test-roadmap.html" class="nav-item"> ✦ <span>Create
+					Roadmap</span>
+			</a> <a href="#roadmaps" class="nav-item"> ▤ <span>My Roadmaps</span>
+			</a> <a href="#" class="nav-item"> ◷ <span>Learning Progress</span>
+			</a>
+
+			<div class="sidebar-bottom">
+
+				<div class="user-profile">
+
+					<div class="avatar">S</div>
+
+					<div class="user-info">
+						<p>Student</p>
+						<span>Free Account</span>
+					</div>
+
+				</div>
+
+			</div>
+
+		</aside>
+
+		<!-- Main Content -->
+		<main class="main">
+
+			<header class="topbar">
+
+				<div>
+					<h2>Dashboard</h2>
+					<p>Your personal learning workspace</p>
+				</div>
+
+				<div class="date" id="currentDate"></div>
+
+			</header>
+
+			<!-- Welcome -->
+			<section class="welcome">
+
+				<h1>Welcome back, Student 👋</h1>
+
+				<p>Keep learning, keep growing. Your next achievement starts
+					here.</p>
+
+			</section>
+
+			<!-- Statistics -->
+			<section class="stats">
+
+				<div class="stat-card">
+					<span>Total Roadmaps</span>
+					<h2 id="totalRoadmaps">0</h2>
+				</div>
+
+				<div class="stat-card">
+					<span>Topics Completed</span>
+					<h2>0</h2>
+				</div>
+
+				<div class="stat-card">
+					<span>Learning Hours</span>
+					<h2>0</h2>
+				</div>
+
+			</section>
+
+			<!-- My Roadmaps -->
+			<section id="roadmaps">
+
+				<div class="section-header">
+
+					<h2>My Roadmaps</h2>
+
+					<a href="test-roadmap.html" class="primary-btn"> + Create
+						Roadmap </a>
+
+				</div>
+
+				<div class="roadmaps" id="roadmapList">
+
+					<div class="empty">
+						<h3>Loading roadmaps...</h3>
+						<p>Fetching your saved learning paths.</p>
+					</div>
+
+				</div>
+
+			</section>
+
+		</main>
+
+	</div>
+
+	<script>
+
+// Login guard
+if (sessionStorage.getItem("devtracker_logged_in") !== "true") {
+    window.location.href = "/";
+}
+
+// Current date
+document.getElementById("currentDate").textContent =
+    new Date().toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+// Load saved roadmaps from Aiven
+async function loadRoadmaps() {
+
+    const roadmapList = document.getElementById("roadmapList");
+    const totalRoadmaps = document.getElementById("totalRoadmaps");
+
+    try {
+
+        const response = await fetch("/api/roadmaps");
+
+        if (!response.ok) {
+            throw new Error("Unable to retrieve roadmaps.");
+        }
+
+        const roadmaps = await response.json();
+
+        roadmapList.replaceChildren();
+
+        totalRoadmaps.textContent = roadmaps.length;
+
+        // No roadmaps found
+        if (roadmaps.length === 0) {
+
+            const empty = document.createElement("div");
+            empty.className = "empty";
+
+            const heading = document.createElement("h3");
+            heading.textContent = "No roadmaps yet";
+
+            const description = document.createElement("p");
+            description.textContent =
+                "Create your first AI-powered learning roadmap.";
+
+            empty.append(heading, description);
+
+            roadmapList.appendChild(empty);
+
+            return;
+        }
+
+        // Display saved roadmaps
+        roadmaps.forEach(roadmap => {
+
+            const card = document.createElement("div");
+            card.className = "roadmap-card";
+
+            const icon = document.createElement("div");
+            icon.className = "roadmap-icon";
+            icon.textContent = "✦";
+
+            const title = document.createElement("h3");
+            title.textContent = roadmap.title;
+
+            const description = document.createElement("p");
+            description.textContent =
+                roadmap.description ||
+                "Your personalized learning roadmap.";
+
+            const meta = document.createElement("div");
+            meta.className = "roadmap-meta";
+
+            const duration = document.createElement("span");
+            duration.textContent =
+                roadmap.duration || "Duration unavailable";
+
+            const status = document.createElement("span");
+            status.textContent = "Saved";
+
+            meta.append(duration, status);
+
+            card.append(icon, title, description, meta);
+
+            // Open selected roadmap
+            card.addEventListener("click", () => {
+
+                window.location.href =
+                    "/roadmap.html?id=" +
+                    encodeURIComponent(roadmap.id);
+
+            });
+
+            roadmapList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        const empty = document.createElement("div");
+        empty.className = "empty";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Unable to load roadmaps";
+
+        const description = document.createElement("p");
+        description.textContent = error.message;
+
+        empty.append(heading, description);
+
+        roadmapList.replaceChildren(empty);
+
+        console.error("Roadmap loading error:", error);
+    }
+}
+
+// Run when dashboard loads
+loadRoadmaps();
+
+</script>
+
+</body>
+</html>
