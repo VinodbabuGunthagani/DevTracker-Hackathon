@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevTracker | Login</title>
+
+<style>
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+	font-family: Arial, sans-serif;
+}
+
+body {
+	min-height: 100vh;
+	display: flex;
+	background: #090d18;
+	color: #fff;
+}
+
+.container {
+	display: flex;
+	width: 100%;
+	min-height: 100vh;
+}
+
+.left {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 10%;
+	background: linear-gradient(145deg, #111a32, #090d18);
+}
+
+.brand {
+	font-size: 30px;
+	font-weight: bold;
+	margin-bottom: 25px;
+	color: #818cf8;
+}
+
+.left h1 {
+	font-size: clamp(32px, 5vw, 55px);
+	line-height: 1.15;
+	margin-bottom: 20px;
+}
+
+.left p {
+	color: #a5aec4;
+	font-size: 16px;
+	line-height: 1.7;
+	max-width: 450px;
+}
+
+.right {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 30px;
+}
+
+.login-card {
+	width: 100%;
+	max-width: 400px;
+}
+
+.login-card h2 {
+	font-size: 30px;
+	margin-bottom: 10px;
+}
+
+.subtitle {
+	color: #929bb0;
+	margin-bottom: 35px;
+}
+
+label {
+	display: block;
+	margin-bottom: 9px;
+	font-size: 14px;
+}
+
+input {
+	width: 100%;
+	padding: 14px;
+	margin-bottom: 22px;
+	border: 1px solid #29344d;
+	border-radius: 8px;
+	background: #141c2e;
+	color: white;
+	outline: none;
+}
+
+input:focus {
+	border-color: #818cf8;
+}
+
+button {
+	width: 100%;
+	padding: 14px;
+	border: none;
+	border-radius: 8px;
+	background: #6366f1;
+	color: white;
+	font-size: 16px;
+	font-weight: bold;
+	cursor: pointer;
+}
+
+button:hover {
+	background: #4f46e5;
+}
+
+#message {
+	margin-top: 18px;
+	color: #fca5a5;
+	font-size: 14px;
+}
+
+.footer {
+	margin-top: 35px;
+	color: #717d96;
+	font-size: 12px;
+	text-align: center;
+}
+
+@media ( max-width : 750px) {
+	.left {
+		display: none;
+	}
+}
+</style>
+</head>
+
+<body>
+
+	<div class="container">
+
+		<section class="left">
+			<div class="brand">DevTracker.</div>
+
+			<h1>
+				Learn smarter.<br>Grow faster.
+			</h1>
+
+			<p>Your personal AI-powered learning companion. Generate learning
+				roadmaps, master new skills and track your progress with intelligent
+				guidance.</p>
+		</section>
+
+		<section class="right">
+			<div class="login-card">
+
+				<h2>Welcome back</h2>
+				<p class="subtitle">Sign in to continue your learning journey.</p>
+
+				<form id="loginForm">
+
+					<label for="email">Email address</label> <input type="email"
+						id="email" placeholder="you@example.com" required> <label
+						for="password">Password</label> <input type="password"
+						id="password" placeholder="Enter your password" required>
+
+					<button type="submit">Sign In</button>
+
+				</form>
+
+				<p id="message"></p>
+
+				<div class="footer">© 2026 DevTracker. AI-powered learning.</div>
+
+			</div>
+		</section>
+
+	</div>
+
+	<script>
+		document
+				.getElementById("loginForm")
+				.addEventListener(
+						"submit",
+						function(e) {
+							e.preventDefault();
+
+							document.getElementById("message").textContent = "Login authentication is not connected yet.";
+						});
+	</script>
+
+</body>
+</html>
