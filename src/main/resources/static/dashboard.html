@@ -382,8 +382,8 @@ async function downloadStudyBook(roadmap, button) {
         const lessonHTML = lessons.map((lesson, index) => `
             <section class="chapter-divider">
                 <div class="divider-content">
-                    <span class="divider-label">DEVTRACKER • STUDY BOOK</span>
-                    <span class="divider-number">CHAPTER ${index + 1}</span>
+                    <span class="divider-label">DevTracker study book</span>
+                    <span class="divider-number">${String(index + 1).padStart(2, "0")}</span>
                     <div class="divider-line"></div>
                     <h1>${escapeHTML(lesson.subtopic)}</h1>
                     <p>${escapeHTML(lesson.subject)} / ${escapeHTML(lesson.topic)}</p>
@@ -392,7 +392,7 @@ async function downloadStudyBook(roadmap, button) {
             </section>
 
             <section class="book-chapter">
-                <div class="chapter-number">CHAPTER ${index + 1}</div>
+                <div class="chapter-number">Chapter ${index + 1}</div>
                 <h1>${escapeHTML(lesson.subtopic)}</h1>
                 <p class="chapter-info">
                     ${escapeHTML(lesson.subject)} / ${escapeHTML(lesson.topic)}
@@ -565,8 +565,6 @@ async function downloadStudyBook(roadmap, button) {
             }
         `;
         const printCSS = `
-.devtracker-pdf-book .book-cover::before,
-.devtracker-pdf-book .book-cover::after { display: none !important; }
 .devtracker-pdf-book h1, .devtracker-pdf-book h2, .devtracker-pdf-book .cover-brand { font-family: Georgia, "Times New Roman", serif; }
 
 @page {
@@ -913,6 +911,146 @@ async function downloadStudyBook(roadmap, button) {
 }
 `;
 
+const designCSS = `
+/* ===== Notebook design layer ===== */
+.devtracker-pdf-book .watermark { display: none !important; }
+
+/* Cover: graph paper, green spine, highlighted title */
+.devtracker-pdf-book .book-cover {
+    background-color: #ecece6 !important;
+    background-image:
+        linear-gradient(rgba(22,24,29,.075) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(22,24,29,.075) 1px, transparent 1px) !important;
+    background-size: 9mm 9mm !important;
+    color: #16181d !important;
+    padding: 24mm 20mm 20mm 44mm !important;
+}
+.devtracker-pdf-book .book-cover::before {
+    content: ""; display: block !important; position: absolute;
+    left: 0; top: 0; bottom: 0; right: auto; width: 24mm; height: auto;
+    border: 0; border-radius: 0; background: #1f4d3a;
+}
+.devtracker-pdf-book .book-cover::after {
+    content: ""; display: block !important; position: absolute;
+    left: 24mm; top: 0; bottom: 0; right: auto; width: 3mm; height: auto;
+    border: 0; border-radius: 0; background: #f6e05e;
+}
+.devtracker-pdf-book .cover-brand {
+    display: flex; align-items: center;
+    color: #16181d !important; font-size: 26px; font-weight: 700; letter-spacing: 0;
+    font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+}
+.devtracker-pdf-book .brand-symbol {
+    display: inline-block; width: 15px; height: 15px; margin-right: 10px;
+    background: #f6e05e; border: 1.5px solid #16181d; font-size: 0;
+    transform: rotate(-6deg);
+}
+.devtracker-pdf-book .cover-label {
+    color: #5b5f68 !important; font-size: 12px; letter-spacing: 0; margin-top: 10px;
+}
+.devtracker-pdf-book .cover-line { display: none; }
+.devtracker-pdf-book .cover-eyebrow {
+    color: #1f4d3a !important; font-size: 15px; font-weight: 700; letter-spacing: 0; margin-bottom: 14px;
+}
+.devtracker-pdf-book .cover-main h1 {
+    display: inline; max-width: none;
+    color: #16181d !important;
+    font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+    font-size: 46px; line-height: 1.5; font-weight: 700;
+    background: linear-gradient(transparent 58%, #f6e05e 58%, #f6e05e 92%, transparent 92%);
+    padding: 0 3mm; margin-left: -3mm;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.devtracker-pdf-book .cover-description {
+    color: #3b3f47 !important; font-size: 16px; line-height: 1.8; margin-top: 12mm; max-width: 115mm;
+}
+.devtracker-pdf-book .cover-bottom {
+    border-top: 1.5px solid #16181d !important; padding-top: 18px; gap: 34px;
+}
+.devtracker-pdf-book .cover-meta-label { color: #5b5f68 !important; font-size: 11px; letter-spacing: 0; }
+.devtracker-pdf-book .cover-bottom strong {
+    color: #16181d !important; font-size: 20px;
+    font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+}
+.devtracker-pdf-book .cover-publisher { color: #1f4d3a !important; font-size: 12px; font-weight: 600; letter-spacing: 0; }
+
+/* Table of contents */
+.devtracker-pdf-book .book-toc h1 {
+    display: inline; border: 0 !important; padding: 0 3mm !important; margin-left: -3mm;
+    color: #16181d !important; font-size: 30px; line-height: 1.6;
+    font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+    background: linear-gradient(transparent 58%, #f6e05e 58%, #f6e05e 92%, transparent 92%);
+}
+.devtracker-pdf-book .book-toc ol { margin-top: 12mm; padding-left: 22px; }
+.devtracker-pdf-book .book-toc ol > li {
+    font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+    font-size: 19px; margin: 18px 0; color: #16181d;
+}
+.devtracker-pdf-book .book-toc ol > li::marker { color: #1f4d3a; font-weight: 700; }
+.devtracker-pdf-book .book-toc ul { margin-top: 6px; border-left: 3px solid #f6e05e; padding-left: 16px; list-style: none; }
+.devtracker-pdf-book .book-toc ul li {
+    font-family: Arial, sans-serif; font-size: 14px; color: #3b3f47; margin: 6px 0;
+}
+
+/* Chapter dividers: green page, graph lines, big number */
+.devtracker-pdf-book .chapter-divider {
+    background-color: #1f4d3a !important;
+    background-image:
+        linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px) !important;
+    background-size: 9mm 9mm !important;
+}
+.devtracker-pdf-book .divider-label {
+    color: #f6e05e !important; font-size: 13px; letter-spacing: 0; margin-bottom: 8mm;
+}
+.devtracker-pdf-book .divider-number {
+    display: block; color: #f6e05e !important;
+    font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+    font-size: 120px; line-height: 1; font-weight: 700; letter-spacing: 0;
+}
+.devtracker-pdf-book .divider-line { background: #f6e05e !important; width: 24mm; height: 3px; margin: 8mm 0; }
+.devtracker-pdf-book .chapter-divider h1 {
+    font-family: Georgia, "Times New Roman", "DejaVu Serif", serif; font-size: 40px; color: #ffffff !important;
+}
+.devtracker-pdf-book .chapter-divider p { color: #d6e4dc !important; font-size: 15px; }
+.devtracker-pdf-book .divider-footer { color: #f6e05e !important; font-size: 12px; letter-spacing: 0; }
+
+/* Chapter pages */
+.devtracker-pdf-book .chapter-number { color: #1f4d3a !important; font-size: 13px; letter-spacing: 0; }
+.devtracker-pdf-book .book-chapter h1 {
+    display: inline; color: #16181d !important;
+    font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+    font-size: 28px; line-height: 1.5;
+    background: linear-gradient(transparent 58%, #f6e05e 58%, #f6e05e 92%, transparent 92%);
+    padding: 0 2mm; margin-left: -2mm;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.devtracker-pdf-book .chapter-info {
+    display: block; margin-top: 10px; color: #5b5f68 !important;
+    border-bottom: 1.5px solid #16181d !important;
+}
+.devtracker-pdf-book .lesson-content h1,
+.devtracker-pdf-book .lesson-content h2,
+.devtracker-pdf-book .lesson-content h3,
+.devtracker-pdf-book .lesson-content h4 {
+    font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+}
+.devtracker-pdf-book .lesson-content h2 {
+    color: #1f4d3a !important; border-bottom: 1px solid #16181d; padding-bottom: 6px; margin-top: 26px;
+}
+.devtracker-pdf-book .lesson-content h3 { color: #1f4d3a !important; }
+.devtracker-pdf-book .lesson-content pre {
+    background: #f6f6f1 !important; border: 1px solid #16181d; border-radius: 3px; padding: 12px;
+}
+.devtracker-pdf-book .lesson-content code { background: #dfeae2 !important; padding: 1px 4px; border-radius: 2px; }
+.devtracker-pdf-book .lesson-content pre code { background: transparent !important; padding: 0; }
+.devtracker-pdf-book .lesson-content th { background: #dfeae2 !important; border-color: #16181d; }
+.devtracker-pdf-book .lesson-content blockquote {
+    border-left: 4px solid #1f4d3a; background: #dfeae2; padding: 8px 14px; margin: 14px 0;
+}
+.devtracker-pdf-book .lesson-content li::marker { color: #1f4d3a; }
+`;
+
         // 6. Create temporary PDF container
         bookContainer = document.createElement("div");
         bookContainer.className = "devtracker-pdf-book";
@@ -922,9 +1060,9 @@ async function downloadStudyBook(roadmap, button) {
             <div class="cover-top">
                 <div class="cover-brand">
                     <span class="brand-symbol"></span>
-                    DEVTRACKER
+                    DevTracker
                 </div>
-                <span class="cover-label">PERSONALIZED LEARNING EDITION</span>
+                <span class="cover-label">Personalized learning edition</span>
             </div>
 
             <div class="cover-main">
@@ -939,14 +1077,14 @@ async function downloadStudyBook(roadmap, button) {
 
             <div class="cover-bottom">
                 <div>
-                    <span class="cover-meta-label">PROGRAM DURATION</span>
+                    <span class="cover-meta-label">Program duration</span>
                     <strong>${escapeHTML(roadmap.duration || "Self-paced")}</strong>
                 </div>
                 <div>
-                    <span class="cover-meta-label">GENERATED ON</span>
+                    <span class="cover-meta-label">Generated on</span>
                     <strong>${new Date().toLocaleDateString("en-IN")}</strong>
                 </div>
-                <div class="cover-publisher">POWERED BY DEVTRACKER</div>
+                <div class="cover-publisher">Made with DevTracker</div>
             </div>
         </section>
 
@@ -1010,6 +1148,7 @@ async function downloadStudyBook(roadmap, button) {
     <style>
     ${pdfCSS}
     ${printCSS}
+    ${designCSS}
 </style>
 </head>
 <body>
