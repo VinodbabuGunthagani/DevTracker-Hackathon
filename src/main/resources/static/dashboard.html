@@ -23,7 +23,7 @@
         <a href="dashboard.html" class="nav-item active"><span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span></a>
         <a href="test-roadmap.html" class="nav-item"><span class="nav-icon">+</span><span class="nav-text">Create Roadmap</span></a>
         <a href="#roadmaps" class="nav-item"><span class="nav-icon">▤</span><span class="nav-text">My Roadmaps</span></a>
-        <a href="#" class="nav-item"><span class="nav-icon">◷</span><span class="nav-text">Learning Progress</span></a>
+        
 
         <div class="sidebar-bottom">
             <div class="user-profile">
@@ -64,14 +64,8 @@
                     <span class="meta-label">Roadmaps</span>
                     <strong id="totalRoadmaps">0</strong>
                 </div>
-                <div>
-                    <span class="meta-label">Topics completed</span>
-                    <strong>0</strong>
-                </div>
-                <div>
-                    <span class="meta-label">Learning hours</span>
-                    <strong>0</strong>
-                </div>
+                
+                
             </div>
 
         </section>
@@ -186,7 +180,7 @@ async function loadRoadmaps() {
                 roadmap.duration || "Duration unavailable";
 
             const status = document.createElement("span");
-            status.textContent = "Saved";
+            status.textContent = "Click to open";
 
             meta.append(duration, status);
 
@@ -197,9 +191,9 @@ async function loadRoadmaps() {
 
             downloadButton.className = "roadmap-download-btn";
             downloadButton.type = "button";
-            downloadButton.title = "Download study book as PDF";
+            downloadButton.title = "Download the whole roadmap as a PDF study book";
             downloadButton.setAttribute("aria-label", "Download study book as PDF");
-            downloadButton.textContent = "↓";
+            downloadButton.textContent = "↓ Download PDF";
 
             downloadButton.addEventListener("click", event => {
 
@@ -278,7 +272,7 @@ async function downloadStudyBook(roadmap, button) {
     try {
 
 
-        button.textContent = "...";
+        button.textContent = "Preparing...";
 
         // 1. Fetch roadmap details
         const response = await fetch(
@@ -328,7 +322,7 @@ async function downloadStudyBook(roadmap, button) {
 
             const task = tasks[i];
 
-            button.textContent = `${i + 1}/${tasks.length}`;
+            button.textContent = `Writing lesson ${i + 1} of ${tasks.length}...`;
 
             const lessonResponse = await fetch(
                 "/api/learning/generate",
@@ -1136,7 +1130,7 @@ const designCSS = `
 
         // 7. Generate PDF using Spring Boot + Playwright
 
-        button.textContent = "...";
+        button.textContent = "Building PDF...May take time since free hosting";
 
         // Build a complete HTML document for Chromium
         const completeHTML = `
@@ -1195,7 +1189,7 @@ const designCSS = `
 
         URL.revokeObjectURL(pdfUrl);
 
-        button.textContent = "✓";
+        button.textContent = "✓ Downloaded";
 
     } catch (error) {
 

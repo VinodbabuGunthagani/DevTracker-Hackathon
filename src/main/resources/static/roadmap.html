@@ -21,7 +21,6 @@
 			<a href="dashboard.html" class="nav-item"><span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span></a>
 			<a href="test-roadmap.html" class="nav-item"><span class="nav-icon">+</span><span class="nav-text">Create Roadmap</span></a>
 			<a href="dashboard.html#roadmaps" class="nav-item active"><span class="nav-icon">▤</span><span class="nav-text">My Roadmaps</span></a>
-			<a href="#" class="nav-item"><span class="nav-icon">◷</span><span class="nav-text">Learning Progress</span></a>
 
 			<div class="sidebar-bottom">
 				<div class="user-profile">
@@ -91,10 +90,10 @@ function renderRoadmap(data) {
     );
 
     const bookAction = createElement("div", "study-book-action");
-    const bookButton = createElement("button", "study-book-btn", "Generate Complete Study Book");
+    const bookButton = createElement("button", "study-book-btn", "Download Study Book (PDF)");
     bookButton.type = "button";
     const bookHint = createElement("span", "study-book-hint",
-        "Generate lessons for every subtopic and save the complete book in this browser.");
+        "Generate lessons for every subtopic and download the complete book as a PDF.");
     bookButton.addEventListener("click", () => generateStudyBook(data, bookButton));
     bookAction.append(bookButton, bookHint);
     header.appendChild(bookAction);
@@ -174,205 +173,967 @@ function renderRoadmap(data) {
     document.title = (data.title || "Roadmap") + " | DevTracker";
 }
 
-// Request HTML from Spring Boot, then open the dedicated lesson page.
 
-const STUDY_BOOK_DB = "devtracker-study-books";
-const STUDY_BOOK_STORE = "books";
+// ==========================================
+// HTML ESCAPE
+// ==========================================
 
-function openStudyBookDB() {
-    return new Promise((resolve, reject) => {
-        const request = indexedDB.open(STUDY_BOOK_DB, 1);
-        request.onupgradeneeded = () => {
-            const db = request.result;
-            if (!db.objectStoreNames.contains(STUDY_BOOK_STORE)) {
-                db.createObjectStore(STUDY_BOOK_STORE, { keyPath: "id" });
-            }
-        };
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-    });
-}
+function escapeHTML(value) {
 
-async function saveStudyBook(book) {
-    const db = await openStudyBookDB();
-    return new Promise((resolve, reject) => {
-        const tx = db.transaction(STUDY_BOOK_STORE, "readwrite");
-        tx.objectStore(STUDY_BOOK_STORE).put(book);
-        tx.oncomplete = () => { db.close(); resolve(); };
-        tx.onerror = () => { db.close(); reject(tx.error); };
-    });
-}
-
-async function getStudyBooks() {
-    const db = await openStudyBookDB();
-    return new Promise((resolve, reject) => {
-        const tx = db.transaction(STUDY_BOOK_STORE, "readonly");
-        const request = tx.objectStore(STUDY_BOOK_STORE).getAll();
-        request.onsuccess = () => {
-            db.close();
-            resolve(request.result || []);
-        };
-        request.onerror = () => { db.close(); reject(request.error); };
-    });
-}
-
-function openStudyBook(book) {
-    const blob = new Blob([book.html], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const tab = window.open(url, "_blank");
-    if (!tab) {
-        URL.revokeObjectURL(url);
-        alert("Your browser blocked the new tab. Allow pop-ups for this site and try again.");
-    }
-}
-
-function escapeBookText(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[char]));
+
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+
+    })[char]);
+
 }
 
-function buildStudyBookHTML(title, lessonPages) {
-    const styles = new Set();
-    const sections = [];
 
-    lessonPages.forEach((lesson, index) => {
-        const parsed = new DOMParser().parseFromString(lesson.html, "text/html");
-        parsed.querySelectorAll("script").forEach(node => node.remove());
-        parsed.querySelectorAll("style").forEach(node => {
-            if (node.textContent.trim()) styles.add(node.textContent);
-        });
-        const bodyContent = parsed.body ? parsed.body.innerHTML : lesson.html;
-        sections.push(`
-            <section class="book-chapter">
-                <div class="chapter-label">LESSON ${index + 1}</div>
-                <h1 class="chapter-title">${escapeBookText(lesson.subtopic)}</h1>
-                <p class="chapter-meta">${escapeBookText(lesson.subject)} · ${escapeBookText(lesson.topic)}</p>
-                <div class="chapter-content">${bodyContent}</div>
-            </section>
-        `);
-    });
+// ==========================================
+// PDF STYLESHEETS (same as dashboard.html)
+// ==========================================
 
-    return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeBookText(title)} | DevTracker Study Book</title>
-<style>
-${Array.from(styles).join("\n")}
-body { background: #ecece6; color: #16181d; font-family: Georgia, serif; }
-.book-cover { padding: 52px 7%; background: #1f4d3a; color: #fff; border-bottom: 6px solid #f6e05e; }
-.book-cover h1 { font-size: 2.2rem; margin-bottom: 10px; }
-.book-cover p, .chapter-meta { color: #5b5f68; }
-.book-cover p { color: #d6e4dc; }
-.book-chapter { max-width: 1000px; margin: 34px auto; padding: 34px; background: #fbfbf8; color: #16181d; border: 1px solid #16181d; border-radius: 6px; }
-.chapter-label { color: #1f4d3a; font-size: 13px; font-weight: bold; margin-bottom: 10px; }
-.chapter-title { font-size: 25px; margin-bottom: 8px; }
-.chapter-meta { margin-bottom: 25px; font-size: 13px; }
-.chapter-content { overflow-wrap: anywhere; }
-@media (max-width: 600px) { .book-chapter { margin: 16px 10px; padding: 20px; } .book-cover { padding: 36px 6%; } }
+const pdfCSS = `
+        	html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100%;
+        }
+        	.devtracker-pdf-book {
+            background: #ffffff !important;
+            color: #1e293b !important;
+        }
+
+        .devtracker-pdf-book .lesson-content {
+            background: #ffffff !important;
+            color: #1e293b !important;
+        }
+
+        .devtracker-pdf-book .lesson-content * {
+            color: inherit;
+        }
+            .devtracker-pdf-book {
+                width: 794px;
+                padding: 35px;
+                background: white;
+                color: #1e293b;
+                font-family: Arial, sans-serif;
+                line-height: 1.6;
+                box-sizing: border-box;
+            }
+
+            .devtracker-pdf-book * {
+                box-sizing: border-box;
+            }
+
+            .devtracker-pdf-book .book-cover {
+                min-height: 1000px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                padding: 65px;
+                background: #1f4d3a;
+                color: white;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .devtracker-pdf-book .cover-brand {
+                color: #f6e05e;
+                font-size: 22px;
+                font-weight: bold;
+                margin-bottom: 100px;
+            }
+
+            .devtracker-pdf-book .book-cover h1 {
+                font-size: 42px;
+                line-height: 1.2;
+                color: white;
+                margin-bottom: 25px;
+            }
+
+            .devtracker-pdf-book .cover-description {
+                color: #cbd5e1;
+                font-size: 16px;
+            }
+
+            .devtracker-pdf-book .cover-footer {
+                margin-top: 150px;
+                color: #f6e05e;
+            }
+
+            .devtracker-pdf-book .book-toc {
+                min-height: 900px;
+                padding: 35px;
+                page-break-after: always;
+            }
+
+            .devtracker-pdf-book .book-toc li {
+                margin: 12px 0;
+            }
+
+            .devtracker-pdf-book .book-chapter {
+                page-break-before: always;
+                break-before: page;
+                position: relative;
+                padding: 20px 10px;
+            }
+
+            .devtracker-pdf-book .chapter-number {
+                color: #1f4d3a;
+                font-weight: bold;
+                font-size: 12px;
+                letter-spacing: 2px;
+            }
+
+            .devtracker-pdf-book .book-chapter h1 {
+                color: #16181d;
+                font-size: 28px;
+                margin: 12px 0;
+            }
+
+            .devtracker-pdf-book .chapter-info {
+                color: #64748b;
+                border-bottom: 2px solid #e2e8f0;
+                padding-bottom: 15px;
+                margin-bottom: 25px;
+            }
+
+            .devtracker-pdf-book .lesson-content {
+                position: relative;
+            }
+
+            .devtracker-pdf-book .lesson-content img {
+                max-width: 100%;
+                height: auto;
+            }
+
+            .devtracker-pdf-book .lesson-content pre {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+            }
+
+            .devtracker-pdf-book .lesson-content table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            .devtracker-pdf-book .lesson-content td,
+            .devtracker-pdf-book .lesson-content th {
+                border: 1px solid #cbd5e1;
+                padding: 8px;
+            }
+
+            .devtracker-pdf-book .watermark {
+                position: absolute;
+                top: 45%;
+                left: 10%;
+                font-size: 55px;
+                font-weight: bold;
+                color: rgba(31, 77, 58, 0.07);
+                transform: rotate(-30deg);
+                pointer-events: none;
+                z-index: 0;
+            }
+            .devtracker-pdf-book .book-cover {
+                width: 210mm;
+                height: 297mm;
+                min-height: 0 !important;
+                max-height: 297mm;
+                box-sizing: border-box;
+                overflow: hidden;
+                padding: 18mm 18mm !important;
+                margin: 0;
+            }
+            @media print {
+                .devtracker-pdf-book {
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                }
+            }
+        `;
+
+const printCSS = `
+.devtracker-pdf-book h1, .devtracker-pdf-book h2, .devtracker-pdf-book .cover-brand { font-family: Georgia, "Times New Roman", serif; }
+
+@page {
+    size: A4;
+    margin: 16mm 15mm 19mm;
+
+    @bottom-right {
+        content: "DevTracker  •  " counter(page);
+        color: #64748b;
+        font-family: Arial, sans-serif;
+        font-size: 9px;
+    }
+}
+
+@page:first {
+    margin: 0;
+}
+
+/* Chapter divider pages */
+.devtracker-pdf-book .chapter-divider {
+    min-height: 262mm;
+    box-sizing: border-box;
+    padding: 20mm 12mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    background: #1f4d3a;
+    color: white;
+    break-after: page;
+    page-break-after: always;
+    break-inside: avoid;
+}
+
+.devtracker-pdf-book .divider-content {
+    max-width: 150mm;
+}
+
+.devtracker-pdf-book .divider-label {
+    display: block;
+    color: #f6e05e;
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-bottom: 35px;
+}
+
+.devtracker-pdf-book .divider-number {
+    color: #f6e05e;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 4px;
+}
+
+.devtracker-pdf-book .divider-line {
+    width: 65px;
+    height: 4px;
+    background: #f6e05e;
+    margin: 22px 0;
+}
+
+.devtracker-pdf-book .chapter-divider h1 {
+    color: #ffffff !important;
+    font-size: 38px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    margin: 0 0 20px;
+}
+
+.devtracker-pdf-book .chapter-divider p {
+    color: #cbd5e1;
+    font-size: 14px;
+}
+
+.devtracker-pdf-book .divider-footer {
+    position: absolute;
+    bottom: 18mm;
+    left: 12mm;
+    color: #f6e05e;
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+/* Lesson content starts after the divider */
+.devtracker-pdf-book .book-chapter {
+    break-before: auto !important;
+    page-break-before: auto !important;
+}
+
+.devtracker-pdf-book {
+    width: 100% !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #1e293b !important;
+    font-family: Arial, sans-serif !important;
+    line-height: 1.65 !important;
+}
+
+.devtracker-pdf-book .book-cover {
+    width: 100%;
+    height: 297mm;
+    min-height: 0 !important;
+    padding: 22mm 20mm !important;
+    margin: 0;
+    background: #1f4d3a !important;
+    color: #ffffff !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    break-after: page;
+    page-break-after: always;
+}
+
+.devtracker-pdf-book .book-cover::before {
+    content: "";
+    position: absolute;
+    width: 210mm;
+    height: 210mm;
+    border: 1px solid rgba(165, 180, 252, .15);
+    border-radius: 50%;
+    right: -125mm;
+    top: 30mm;
+}
+
+.devtracker-pdf-book .book-cover::after {
+    content: "";
+    position: absolute;
+    width: 150mm;
+    height: 150mm;
+    border: 1px solid rgba(165, 180, 252, .12);
+    border-radius: 50%;
+    right: -90mm;
+    top: 60mm;
+}
+
+.devtracker-pdf-book .cover-top,
+.devtracker-pdf-book .cover-main,
+.devtracker-pdf-book .cover-bottom {
+    position: relative;
+    z-index: 1;
+}
+
+.devtracker-pdf-book .cover-brand {
+    color: #f4f2ec;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.devtracker-pdf-book .brand-symbol {
+    color: #f6e05e;
+    font-size: 26px;
+    margin-right: 8px;
+}
+
+.devtracker-pdf-book .cover-label {
+    display: block;
+    color: #94a3b8;
+    font-size: 9px;
+    letter-spacing: 3px;
+    margin-top: 12px;
+}
+
+.devtracker-pdf-book .cover-line {
+    width: 55px;
+    height: 4px;
+    background: #f6e05e;
+    margin-bottom: 24px;
+}
+
+.devtracker-pdf-book .cover-eyebrow {
+    color: #f6e05e;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    margin-bottom: 22px;
+}
+
+.devtracker-pdf-book .cover-main h1 {
+    color: #ffffff !important;
+    font-size: 39px;
+    line-height: 1.2;
+    max-width: 155mm;
+    margin-bottom: 25px;
+    overflow-wrap: anywhere;
+}
+
+.devtracker-pdf-book .cover-description {
+    color: #cbd5e1 !important;
+    font-size: 15px;
+    line-height: 1.8;
+    max-width: 125mm;
+}
+
+.devtracker-pdf-book .cover-bottom {
+    border-top: 1px solid rgba(203, 213, 225, .25);
+    padding-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+.devtracker-pdf-book .cover-bottom div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.devtracker-pdf-book .cover-meta-label {
+    color: #94a3b8;
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+.devtracker-pdf-book .cover-bottom strong {
+    color: #ffffff;
+    font-size: 13px;
+}
+
+.devtracker-pdf-book .cover-publisher {
+    width: 100%;
+    color: #f6e05e;
+    font-size: 9px;
+    letter-spacing: 2px;
+    margin-top: 12px;
+}
+
+.devtracker-pdf-book .book-toc {
+    min-height: 0 !important;
+    padding: 12mm 5mm;
+    break-after: page;
+    page-break-after: always;
+}
+
+.devtracker-pdf-book .book-toc h1 {
+    color: #16181d;
+    font-size: 27px;
+    border-bottom: 3px solid #1f4d3a;
+    padding-bottom: 15px;
+    margin-bottom: 25px;
+}
+
+.devtracker-pdf-book .book-toc li {
+    margin: 10px 0;
+    line-height: 1.5;
+}
+
+.devtracker-pdf-book .book-chapter {
+    position: relative;
+    padding: 8mm 4mm;
+    break-before: page;
+    page-break-before: always;
+}
+
+.devtracker-pdf-book .chapter-number {
+    color: #1f4d3a;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.devtracker-pdf-book .book-chapter h1 {
+    color: #16181d !important;
+    font-size: 25px;
+    line-height: 1.3;
+    margin: 14px 0;
+}
+
+.devtracker-pdf-book .chapter-info {
+    color: #64748b !important;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 14px;
+    margin-bottom: 25px;
+}
+
+.devtracker-pdf-book .watermark {
+    position: absolute;
+    top: 45%;
+    left: 10%;
+    font-size: 55px;
+    font-weight: bold;
+    color: rgba(31, 77, 58, .07);
+    transform: rotate(-30deg);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.devtracker-pdf-book .lesson-content {
+    color: #1e293b !important;
+    background: #ffffff !important;
+}
+
+.devtracker-pdf-book .lesson-content pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.devtracker-pdf-book .lesson-content img {
+    max-width: 100%;
+    height: auto;
+}
+
+.devtracker-pdf-book .lesson-content table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.devtracker-pdf-book .lesson-content th,
+.devtracker-pdf-book .lesson-content td {
+    border: 1px solid #cbd5e1;
+    padding: 8px;
+}
+
+.devtracker-pdf-book .lesson-content h1,
+.devtracker-pdf-book .lesson-content h2,
+.devtracker-pdf-book .lesson-content h3 {
+    color: #16181d !important;
+    break-after: avoid;
+    page-break-after: avoid;
+}
+
+.devtracker-pdf-book .lesson-content p,
+.devtracker-pdf-book .lesson-content li {
+    line-height: 1.7;
+}
+.devtracker-pdf-book .lesson-content {
+    position: relative;
+    z-index: 1;
+}
+
+.devtracker-pdf-book .watermark {
+    z-index: 0;
+    color: rgba(31, 77, 58, 0.07);
+    pointer-events: none;
+}
+
 @media print {
-  body { background: #fff !important; color: #111 !important; }
-  .book-cover, .book-chapter { background: #fff !important; color: #111 !important; border-color: #ddd !important; }
-  .book-chapter { break-before: page; page-break-before: always; box-shadow: none; }
-  .book-cover { break-after: page; page-break-after: always; }
-}
-</style>
-</head>
-<body>
-<header class="book-cover">
-    <h1>${escapeBookText(title)}</h1>
-    <p>Personalized study book generated by DevTracker</p>
-    <p>${lessonPages.length} lessons · Beginner level</p>
-</header>
-<main>${sections.join("\n")}</main>
-</body>
-</html>`;
-}
-
-async function generateStudyBook(roadmap, button) {
-    const subjects = Array.isArray(roadmap.subjects) ? roadmap.subjects : [];
-    const lessons = [];
-
-    subjects.forEach(subject => {
-        (Array.isArray(subject.topics) ? subject.topics : []).forEach(topic => {
-            (Array.isArray(topic.subtopics) ? topic.subtopics : []).forEach(subtopic => {
-                lessons.push({ subject: subject.name || "General", topic: topic.name || "Topic", subtopic });
-            });
-        });
-    });
-
-    if (!lessons.length) {
-        alert("This roadmap has no subtopics to turn into a study book.");
-        return;
+    .devtracker-pdf-book {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
+}
+`;
 
-    // Open the tab immediately so the browser does not block it after async generation.
-    const bookTab = window.open("about:blank", "_blank");
-    if (!bookTab) {
-        alert("Allow pop-ups for this site, then click Generate Complete Study Book again.");
-        return;
-    }
+const designCSS = `
+/* ===== Notebook design layer ===== */
+.devtracker-pdf-book .watermark { display: none !important; }
+
+/* Cover: graph paper, green spine, highlighted title */
+.devtracker-pdf-book .book-cover {
+    background-color: #ecece6 !important;
+    background-image:
+        linear-gradient(rgba(22,24,29,.075) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(22,24,29,.075) 1px, transparent 1px) !important;
+    background-size: 9mm 9mm !important;
+    color: #16181d !important;
+    padding: 24mm 20mm 20mm 44mm !important;
+}
+.devtracker-pdf-book .book-cover::before {
+    content: ""; display: block !important; position: absolute;
+    left: 0; top: 0; bottom: 0; right: auto; width: 24mm; height: auto;
+    border: 0; border-radius: 0; background: #1f4d3a;
+}
+.devtracker-pdf-book .book-cover::after {
+    content: ""; display: block !important; position: absolute;
+    left: 24mm; top: 0; bottom: 0; right: auto; width: 3mm; height: auto;
+    border: 0; border-radius: 0; background: #f6e05e;
+}
+.devtracker-pdf-book .cover-brand {
+    display: flex; align-items: center;
+    color: #16181d !important; font-size: 26px; font-weight: 700; letter-spacing: 0;
+    font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+}
+.devtracker-pdf-book .brand-symbol {
+    display: inline-block; width: 15px; height: 15px; margin-right: 10px;
+    background: #f6e05e; border: 1.5px solid #16181d; font-size: 0;
+    transform: rotate(-6deg);
+}
+.devtracker-pdf-book .cover-label {
+    color: #5b5f68 !important; font-size: 12px; letter-spacing: 0; margin-top: 10px;
+}
+.devtracker-pdf-book .cover-line { display: none; }
+.devtracker-pdf-book .cover-eyebrow {
+    color: #1f4d3a !important; font-size: 15px; font-weight: 700; letter-spacing: 0; margin-bottom: 14px;
+}
+.devtracker-pdf-book .cover-main h1 {
+    display: inline; max-width: none;
+    color: #16181d !important;
+    font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+    font-size: 46px; line-height: 1.5; font-weight: 700;
+    background: linear-gradient(transparent 58%, #f6e05e 58%, #f6e05e 92%, transparent 92%);
+    padding: 0 3mm; margin-left: -3mm;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.devtracker-pdf-book .cover-description {
+    color: #3b3f47 !important; font-size: 16px; line-height: 1.8; margin-top: 12mm; max-width: 115mm;
+}
+.devtracker-pdf-book .cover-bottom {
+    border-top: 1.5px solid #16181d !important; padding-top: 18px; gap: 34px;
+}
+.devtracker-pdf-book .cover-meta-label { color: #5b5f68 !important; font-size: 11px; letter-spacing: 0; }
+.devtracker-pdf-book .cover-bottom strong {
+    color: #16181d !important; font-size: 20px;
+    font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+}
+.devtracker-pdf-book .cover-publisher { color: #1f4d3a !important; font-size: 12px; font-weight: 600; letter-spacing: 0; }
+
+/* Table of contents */
+.devtracker-pdf-book .book-toc h1 {
+    display: inline; border: 0 !important; padding: 0 3mm !important; margin-left: -3mm;
+    color: #16181d !important; font-size: 30px; line-height: 1.6;
+    font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+    background: linear-gradient(transparent 58%, #f6e05e 58%, #f6e05e 92%, transparent 92%);
+}
+.devtracker-pdf-book .book-toc ol { margin-top: 12mm; padding-left: 22px; }
+.devtracker-pdf-book .book-toc ol > li {
+    font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+    font-size: 19px; margin: 18px 0; color: #16181d;
+}
+.devtracker-pdf-book .book-toc ol > li::marker { color: #1f4d3a; font-weight: 700; }
+.devtracker-pdf-book .book-toc ul { margin-top: 6px; border-left: 3px solid #f6e05e; padding-left: 16px; list-style: none; }
+.devtracker-pdf-book .book-toc ul li {
+    font-family: Arial, sans-serif; font-size: 14px; color: #3b3f47; margin: 6px 0;
+}
+
+/* Chapter dividers: green page, graph lines, big number */
+.devtracker-pdf-book .chapter-divider {
+    background-color: #1f4d3a !important;
+    background-image:
+        linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px) !important;
+    background-size: 9mm 9mm !important;
+}
+.devtracker-pdf-book .divider-label {
+    color: #f6e05e !important; font-size: 13px; letter-spacing: 0; margin-bottom: 8mm;
+}
+.devtracker-pdf-book .divider-number {
+    display: block; color: #f6e05e !important;
+    font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+    font-size: 120px; line-height: 1; font-weight: 700; letter-spacing: 0;
+}
+.devtracker-pdf-book .divider-line { background: #f6e05e !important; width: 24mm; height: 3px; margin: 8mm 0; }
+.devtracker-pdf-book .chapter-divider h1 {
+    font-family: Georgia, "Times New Roman", "DejaVu Serif", serif; font-size: 40px; color: #ffffff !important;
+}
+.devtracker-pdf-book .chapter-divider p { color: #d6e4dc !important; font-size: 15px; }
+.devtracker-pdf-book .divider-footer { color: #f6e05e !important; font-size: 12px; letter-spacing: 0; }
+
+/* Chapter pages */
+.devtracker-pdf-book .chapter-number { color: #1f4d3a !important; font-size: 13px; letter-spacing: 0; }
+.devtracker-pdf-book .book-chapter h1 {
+    display: inline; color: #16181d !important;
+    font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+    font-size: 28px; line-height: 1.5;
+    background: linear-gradient(transparent 58%, #f6e05e 58%, #f6e05e 92%, transparent 92%);
+    padding: 0 2mm; margin-left: -2mm;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.devtracker-pdf-book .chapter-info {
+    display: block; margin-top: 10px; color: #5b5f68 !important;
+    border-bottom: 1.5px solid #16181d !important;
+}
+.devtracker-pdf-book .lesson-content h1,
+.devtracker-pdf-book .lesson-content h2,
+.devtracker-pdf-book .lesson-content h3,
+.devtracker-pdf-book .lesson-content h4 {
+    font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+}
+.devtracker-pdf-book .lesson-content h2 {
+    color: #1f4d3a !important; border-bottom: 1px solid #16181d; padding-bottom: 6px; margin-top: 26px;
+}
+.devtracker-pdf-book .lesson-content h3 { color: #1f4d3a !important; }
+.devtracker-pdf-book .lesson-content pre {
+    background: #f6f6f1 !important; border: 1px solid #16181d; border-radius: 3px; padding: 12px;
+}
+.devtracker-pdf-book .lesson-content code { background: #dfeae2 !important; padding: 1px 4px; border-radius: 2px; }
+.devtracker-pdf-book .lesson-content pre code { background: transparent !important; padding: 0; }
+.devtracker-pdf-book .lesson-content th { background: #dfeae2 !important; border-color: #16181d; }
+.devtracker-pdf-book .lesson-content blockquote {
+    border-left: 4px solid #1f4d3a; background: #dfeae2; padding: 8px 14px; margin: 14px 0;
+}
+.devtracker-pdf-book .lesson-content li::marker { color: #1f4d3a; }
+`;
+
+
+// ==========================================
+// DOWNLOAD COMPLETE STUDY BOOK (PDF)
+// Same logic as dashboard.html
+// ==========================================
+
+async function generateStudyBook(data, button) {
 
     const originalText = button.textContent;
+    let bookContainer = null;
+    let bookStyle = null;
+
     button.disabled = true;
 
     try {
-        const generatedPages = [];
-        for (let i = 0; i < lessons.length; i++) {
-            const lesson = lessons[i];
-            button.textContent = `Generating ${i + 1}/${lessons.length}...`;
 
-            const response = await fetch("/api/learning/generate", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    subject: lesson.subject,
-                    topic: lesson.topic,
-                    subtopic: lesson.subtopic,
-                    currentLevel: "Beginner"
-                })
-            });
+        button.textContent = "Preparing...";
 
-            const html = await response.text();
-            if (!response.ok) {
-                throw new Error(html || `Could not generate lesson: ${lesson.subtopic}`);
-            }
-            if (!html.trim().toLowerCase().startsWith("<!doctype html") &&
-                !html.trim().toLowerCase().startsWith("<html")) {
-                throw new Error(`Invalid lesson response for "${lesson.subtopic}".`);
-            }
-            generatedPages.push({ ...lesson, html });
+        if (!data || !Array.isArray(data.subjects)) {
+            throw new Error("Invalid roadmap structure.");
         }
 
-        const bookTitle = (roadmap.title || "DevTracker") + " Study Book";
-        const book = {
-            id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8),
-            title: bookTitle,
-            roadmapId: String(roadmapId),
-            lessonCount: generatedPages.length,
-            createdAt: new Date().toISOString(),
-            html: buildStudyBookHTML(bookTitle, generatedPages)
-        };
+        // 1. Collect all subtopics
+        const tasks = [];
 
-        await saveStudyBook(book);
-        const blobUrl = URL.createObjectURL(new Blob([book.html], { type: "text/html;charset=utf-8" }));
-        bookTab.location.href = blobUrl;
-        button.textContent = "✓ Study Book Saved";
+        data.subjects.forEach(subject => {
+            (subject.topics || []).forEach(topic => {
+                (topic.subtopics || []).forEach(subtopic => {
+                    tasks.push({
+                        subject: subject.name,
+                        topic: topic.name,
+                        subtopic: subtopic
+                    });
+                });
+            });
+        });
+
+        if (!tasks.length) {
+            throw new Error("No subtopics found in this roadmap.");
+        }
+
+        // 2. Generate or retrieve lessons
+        const lessons = [];
+
+        for (let i = 0; i < tasks.length; i++) {
+
+            const task = tasks[i];
+
+            button.textContent = `Writing lesson ${i + 1} of ${tasks.length}...`;
+
+            const lessonResponse = await fetch(
+                "/api/learning/generate",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        subject: task.subject,
+                        topic: task.topic,
+                        subtopic: task.subtopic,
+                        currentLevel: "Beginner"
+                    })
+                }
+            );
+
+            if (!lessonResponse.ok) {
+                throw new Error(
+                    `Failed to generate lesson: ${task.subtopic}`
+                );
+            }
+
+            const html = await lessonResponse.text();
+
+            const parser = new DOMParser();
+            const lessonDocument = parser.parseFromString(html, "text/html");
+
+            // Remove scripts from generated content
+            lessonDocument.querySelectorAll("script").forEach(script => {
+                script.remove();
+            });
+
+            lessons.push({
+                subject: task.subject,
+                topic: task.topic,
+                subtopic: task.subtopic,
+                content: lessonDocument.body.innerHTML.trim()
+            });
+        }
+
+        // 3. Build book HTML
+        const safeTitle = data.title || "Study Book";
+
+        const lessonHTML = lessons.map((lesson, index) => `
+            <section class="chapter-divider">
+                <div class="divider-content">
+                    <span class="divider-label">DevTracker study book</span>
+                    <span class="divider-number">${String(index + 1).padStart(2, "0")}</span>
+                    <div class="divider-line"></div>
+                    <h1>${escapeHTML(lesson.subtopic)}</h1>
+                    <p>${escapeHTML(lesson.subject)} / ${escapeHTML(lesson.topic)}</p>
+                </div>
+                <div class="divider-footer">Your learning journey</div>
+            </section>
+
+            <section class="book-chapter">
+                <div class="chapter-number">Chapter ${index + 1}</div>
+                <h1>${escapeHTML(lesson.subtopic)}</h1>
+                <p class="chapter-info">
+                    ${escapeHTML(lesson.subject)} / ${escapeHTML(lesson.topic)}
+                </p>
+                <div class="lesson-content">
+                    ${lesson.content}
+                </div>
+            </section>
+        `).join("");
+
+        // 4. Create temporary PDF container
+        bookContainer = document.createElement("div");
+        bookContainer.className = "devtracker-pdf-book";
+
+        bookContainer.innerHTML = `
+        	<section class="book-cover">
+            <div class="cover-top">
+                <div class="cover-brand">
+                    <span class="brand-symbol"></span>
+                    DevTracker
+                </div>
+                <span class="cover-label">Personalized learning edition</span>
+            </div>
+
+            <div class="cover-main">
+                <div class="cover-line"></div>
+                <p class="cover-eyebrow">Your learning journey</p>
+                <h1>${escapeHTML(safeTitle)}</h1>
+                <p class="cover-description">
+                    A comprehensive study book generated with AI,
+                    organized to help you learn step by step.
+                </p>
+            </div>
+
+            <div class="cover-bottom">
+                <div>
+                    <span class="cover-meta-label">Program duration</span>
+                    <strong>${escapeHTML(data.duration || "Self-paced")}</strong>
+                </div>
+                <div>
+                    <span class="cover-meta-label">Generated on</span>
+                    <strong>${new Date().toLocaleDateString("en-IN")}</strong>
+                </div>
+                <div class="cover-publisher">Made with DevTracker</div>
+            </div>
+        </section>
+
+            <section class="book-toc">
+                <h1>Table of Contents</h1>
+                <ol>
+                    ${data.subjects.map(subject => `
+                        <li>
+                            <strong>${escapeHTML(subject.name)}</strong>
+                            <ul>
+                                ${(subject.topics || []).map(topic => `
+                                    <li>${escapeHTML(topic.name)}</li>
+                                `).join("")}
+                            </ul>
+                        </li>
+                    `).join("")}
+                </ol>
+            </section>
+
+            ${lessonHTML}
+        `;
+
+        // Add watermark to chapters
+        bookContainer.querySelectorAll(".book-chapter").forEach(chapter => {
+            const watermark = document.createElement("div");
+            watermark.className = "watermark";
+            watermark.textContent = "DevTracker";
+            chapter.prepend(watermark);
+        });
+
+        bookStyle = document.createElement("style");
+        bookStyle.textContent = pdfCSS;
+        document.head.appendChild(bookStyle);
+
+        bookContainer.id = "devtracker-pdf-render";
+
+        bookContainer.style.position = "absolute";
+        bookContainer.style.left = "-10000px";
+        bookContainer.style.top = "0";
+        bookContainer.style.width = "794px";
+        bookContainer.style.minHeight = "100vh";
+        bookContainer.style.pointerEvents = "none";
+        bookContainer.style.background = "#ffffff";
+        bookContainer.style.opacity = "1";
+        bookContainer.style.zIndex = "1";
+
+        document.body.appendChild(bookContainer);
+
+        // 5. Generate PDF using Spring Boot + Playwright
+
+        button.textContent = "Building PDF...";
+
+        const completeHTML = `
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+    ${pdfCSS}
+    ${printCSS}
+    ${designCSS}
+</style>
+</head>
+<body>
+<div class="devtracker-pdf-book">
+    ${bookContainer.innerHTML}
+</div>
+</body>
+</html>
+`;
+
+        const pdfResponse = await fetch("/api/pdf/generate", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                html: completeHTML,
+                filename: `${safeTitle.replace(/[^a-z0-9]/gi, "_")}.pdf`
+            })
+        });
+
+        if (!pdfResponse.ok) {
+            const errorText = await pdfResponse.text();
+            throw new Error(errorText || "PDF generation failed.");
+        }
+
+        // Download returned PDF
+        const pdfBlob = await pdfResponse.blob();
+
+        if (pdfBlob.size === 0) {
+            throw new Error("Generated PDF is empty.");
+        }
+
+        const pdfUrl = URL.createObjectURL(pdfBlob);
+
+        const downloadLink = document.createElement("a");
+        downloadLink.href = pdfUrl;
+        downloadLink.download =
+            `${safeTitle.replace(/[^a-z0-9]/gi, "_")}.pdf`;
+
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        downloadLink.remove();
+
+        URL.revokeObjectURL(pdfUrl);
+
+        button.textContent = "✓ Downloaded";
+
+    } catch (error) {
+
+        alert("PDF generation failed: " + error.message);
+        console.error("Study book error:", error);
+
+    } finally {
+
+        if (bookContainer) {
+            bookContainer.remove();
+        }
+
+        if (bookStyle) {
+            bookStyle.remove();
+        }
+
+        button.disabled = false;
+
         setTimeout(() => {
-            button.disabled = false;
             button.textContent = originalText;
         }, 2500);
-    } catch (error) {
-        console.error("Study book generation error:", error);
-        bookTab.close();
-        alert("Unable to generate the complete study book: " + error.message);
-        button.disabled = false;
-        button.textContent = originalText;
     }
 }
 
+
+// ==========================================
+// SINGLE LESSON
+// ==========================================
+
+// Request HTML from Spring Boot, then open the dedicated lesson page.
 async function generateLesson(subject, topic, subtopic, button) {
     const originalText = button.textContent;
     const currentLevel = "Beginner";
@@ -403,7 +1164,7 @@ async function generateLesson(subject, topic, subtopic, button) {
         }
 
         if (!html.trim().toLowerCase().startsWith("<!doctype html") &&
-            !html.trim().toLowerCase().startsWith("\<html")) {
+            !html.trim().toLowerCase().startsWith("<html")) {
             throw new Error("Server did not return a valid HTML lesson.");
         }
 

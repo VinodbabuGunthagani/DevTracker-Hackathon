@@ -119,6 +119,33 @@
 	font-size: 13px;
 }
 
+/* Demo account for judges */
+.demo-box {
+	border: 1px dashed var(--ink);
+	border-radius: 4px;
+	background: var(--sheet);
+	padding: 16px 18px;
+	margin-bottom: 28px;
+}
+
+.demo-box h3 { font-size: 16px; margin-bottom: 10px; }
+
+.demo-row { display: flex; gap: 10px; font-size: 14px; margin-bottom: 4px; }
+.demo-row span { color: var(--ink-soft); min-width: 72px; }
+.demo-row strong { font-family: Consolas, monospace; font-weight: 600; word-break: break-all; }
+
+.login-card .demo-fill {
+	width: auto;
+	margin-top: 12px;
+	padding: 9px 14px;
+	background: var(--mark);
+	color: var(--ink);
+	border: 1px solid var(--ink);
+	font-size: 14px;
+}
+
+.login-card .demo-fill:hover { background: var(--ink); color: #fff; }
+
 @media (max-width: 750px) {
 	.left { display: none; }
 	.right { padding: 24px; }
@@ -150,6 +177,13 @@
 				<h2>Welcome back</h2>
 				<p class="subtitle">Sign in to continue your learning journey.</p>
 
+				<div class="demo-box">
+					<h3>Demo account</h3>
+					<div class="demo-row"><span>Email</span><strong>hello@gmail.com</strong></div>
+					<div class="demo-row"><span>Password</span><strong>hello@123</strong></div>
+					<button type="button" class="demo-fill" id="demoFill">Use demo account</button>
+				</div>
+
 				<form id="loginForm">
 
 					<label for="email">Email address</label>
@@ -172,6 +206,12 @@
 	</div>
 
 	<script>
+		document.getElementById("demoFill").addEventListener("click", function() {
+			document.getElementById("email").value = "hello@gmail.com";
+			document.getElementById("password").value = "hello@123";
+			document.getElementById("password").focus();
+		});
+
 		document.getElementById("loginForm").addEventListener(
 				"submit",
 				function(e) {
@@ -181,8 +221,18 @@
 					const password = document.getElementById("password").value;
 					const message = document.getElementById("message");
 
-					if (email === "hello@gmail.com"
-							&& password === "hello123") {
+					// Demo accounts
+					const demoUsers = [
+						{ email: "hello@gmail.com", password: "hello@123" },
+						{ email: "hello@gmail.com", password: "hello123" }
+					];
+
+					const valid = demoUsers.some(function(user) {
+						return user.email === email.trim().toLowerCase()
+								&& user.password === password;
+					});
+
+					if (valid) {
 						sessionStorage.setItem("devtracker_logged_in", "true");
 						window.location.href = "/dashboard.html";
 					} else {
