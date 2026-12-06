@@ -183,38 +183,106 @@ h1 {
 			referrerpolicy="no-referrer"></iframe>
 	</main>
 
+
 	<script>
-		if (sessionStorage.getItem("devtracker_logged_in") !== "true") {
-			window.location.href = "/";
-		}
+    if (sessionStorage.getItem("devtracker_logged_in") !== "true") {
+        window.location.href = "/";
+    }
 
-		const html = sessionStorage.getItem("devtracker_current_lesson_html");
-		const title = sessionStorage.getItem("devtracker_current_lesson_title")
-				|| "Your AI Learning Lesson";
-		const returnUrl = sessionStorage.getItem("devtracker_return_roadmap")
-				|| "dashboard.html";
-		const titleElement = document.getElementById("lessonTitle");
-		const frame = document.getElementById("lessonFrame");
-		const backButton = document.getElementById("backButton");
+    const titleElement = document.getElementById("lessonTitle");
+    const frame = document.getElementById("lessonFrame");
+    const backButton = document.getElementById("backButton");
+    const lessonArea = document.getElementById("lessonArea");
+    const printButton = document.getElementById("printButton");
 
-		titleElement.textContent = title;
-		backButton.href = returnUrl;
+    const params = new URLSearchParams(window.location.search);
 
-		if (!html || !html.trim()) {
-			document.getElementById("lessonArea").innerHTML = '<div class="message"><h2>No lesson found</h2><p>Open a subtopic from your roadmap to generate or load its lesson.</p><a class="btn" href="dashboard.html">Go to dashboard</a></div>';
-		} else {
-			// Render generated HTML in a sandboxed frame; scripts in generated content cannot run.
-			frame.srcdoc = html;
-			document.title = title + " | DevTracker";
-		}
+    let html = sessionStorage.getItem("devtracker_current_lesson_html");
 
-		document.getElementById("printButton").addEventListener("click",
-				function() {
-					if (frame && frame.contentWindow && html) {
-						frame.contentWindow.focus();
-						frame.contentWindow.print();
-					}
-				});
-	</script>
+    const title = sessionStorage.getItem("devtracker_current_lesson_title")
+        || params.get("subtopic")
+        || "Your AI Learning Lesson";
+
+    const returnUrl = sessionStorage.getItem("devtracker_return_roadmap")
+        || "dashboard.html";
+
+    titleElement.textContent = title;
+    backButton.href = returnUrl;
+    document.title = title + " | DevTracker";
+
+    async function loadLesson() {
+        try {
+            // Fast path: use the lesson already stored in this session.
+            if (html && html.trim()) {
+                frame.srcdoc = html;
+                return;
+            }
+
+            // Fallback: retrieve the saved lesson from the database.
+            const subject = params.get("subject");
+            const topic = params.get("topic");
+            const subtopic = params.get("subtopic");
+            const currentLevel = params.get("currentLevel") || "Beginner";
+
+            if (!subject || !topic || !subtopic) {
+                throw new Error("Lesson details are missing. Open a subtopic from your roadmap.");
+            }
+
+            titleElement.textContent = "Loading saved lesson...";
+
+            const query = new URLSearchParams({
+                subject,
+                topic,
+                subtopic,
+                currentLevel
+            });
+
+            const response = await fetch(
+                "/api/learning/retrieve?" + query.toString()
+            );
+
+            if (!response.ok) {
+                if (response.status === 404) {
+                    throw new Error("No saved lesson found. Generate it from your roadmap first.");
+                }
+                throw new Error("Unable to retrieve the lesson.");
+            }
+
+            html = await response.text();
+
+            if (!html.trim().toLowerCase().startsWith("<!doctype html") &&
+                !html.trim().toLowerCase().startsWith("<html")) {
+                throw new Error("The server returned an invalid lesson.");
+            }
+
+            sessionStorage.setItem("devtracker_current_lesson_html", html);
+            sessionStorage.setItem("devtracker_current_lesson_title", subtopic);
+
+            titleElement.textContent = subtopic;
+            frame.srcdoc = html;
+
+        } catch (error) {
+            console.error("Lesson loading error:", error);
+
+            lessonArea.innerHTML = `
+                <div class="message">
+                    <h2>Unable to load lesson</h2>
+                    <p>${error.message}</p>
+                    <a class="btn" href="${returnUrl}">Back to roadmap</a>
+                </div>
+            `;
+        }
+    }
+
+    loadLesson();
+
+    printButton.addEventListener("click", function () {
+        if (frame && frame.contentWindow && html) {
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+        }
+    });
+</script>
+
 </body>
 </html>

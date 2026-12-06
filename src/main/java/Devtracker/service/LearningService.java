@@ -16,6 +16,14 @@ public class LearningService {
 	private final GeminiService geminiService;
 	private final LearningDAO learningDAO;
 
+	public String getCachedLesson(LearningRequest request) {
+
+		String cacheKey = generateCacheKey(request.getSubject(), request.getTopic(), request.getSubtopic(),
+				request.getCurrentLevel());
+
+		return learningDAO.getCachedLesson(cacheKey);
+	}
+
 	public LearningService(GeminiService geminiService, LearningDAO learningDAO) {
 
 		this.geminiService = geminiService;

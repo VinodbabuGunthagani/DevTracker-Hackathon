@@ -514,37 +514,55 @@ function renderRoadmap(data) {
 }
 
 // Request HTML from Spring Boot, then open the dedicated lesson page.
+
 async function generateLesson(subject, topic, subtopic, button) {
     const originalText = button.textContent;
+    const currentLevel = "Beginner";
+
     button.disabled = true;
     button.textContent = "Generating lesson...";
+
+    const lessonData = {
+        subject,
+        topic,
+        subtopic,
+        currentLevel
+    };
 
     try {
         const response = await fetch("/api/learning/generate", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                subject,
-                topic,
-                subtopic,
-                currentLevel: "Beginner"
-            })
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(lessonData)
         });
 
         const html = await response.text();
-        if (!response.ok) throw new Error(html || "Lesson generation failed.");
-        if (!html.trim().toLowerCase().startsWith("<!doctype html") && !html.trim().toLowerCase().startsWith("<html")) {
-            throw new Error("The server did not return a complete HTML lesson. Check LearningService and LearningController.");
+
+        if (!response.ok) {
+            throw new Error(html || "Lesson generation failed.");
         }
 
-        // Temporary handoff to lesson.html. The lesson itself remains cached in MySQL.
+        if (!html.trim().toLowerCase().startsWith("<!doctype html") &&
+            !html.trim().toLowerCase().startsWith("<html")) {
+            throw new Error("Server did not return a valid HTML lesson.");
+        }
+
+        // Keep HTML for immediate display.
         sessionStorage.setItem("devtracker_current_lesson_html", html);
         sessionStorage.setItem("devtracker_current_lesson_title", subtopic);
         sessionStorage.setItem("devtracker_return_roadmap", window.location.href);
-        window.location.href = "lesson.html";
+
+        // Keep lesson details for database retrieval after refresh.
+        const params = new URLSearchParams(lessonData);
+
+        window.location.href = "lesson.html?" + params.toString();
+
     } catch (error) {
         console.error("Lesson generation error:", error);
         alert("Unable to open lesson: " + error.message);
+
         button.disabled = false;
         button.textContent = originalText;
     }
