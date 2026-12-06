@@ -1,40 +1,36 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>DevTracker | Roadmap</title>
-
 <style>
 * {
 	margin: 0;
 	padding: 0;
 	box-sizing: border-box;
-	font-family: Arial, sans-serif;
+	font-family: Arial, sans-serif
 }
 
 body {
 	background: #090d18;
 	color: #f8fafc;
-	min-height: 100vh;
+	min-height: 100vh
 }
 
 .layout {
 	display: flex;
-	min-height: 100vh;
+	min-height: 100vh
 }
 
-/* Sidebar */
 .sidebar {
 	width: 245px;
+	flex-shrink: 0;
 	background: #101728;
 	border-right: 1px solid #202b40;
 	padding: 28px 18px;
 	display: flex;
-	flex-direction: column;
+	flex-direction: column
 }
 
 .logo {
@@ -42,7 +38,7 @@ body {
 	font-weight: bold;
 	color: #818cf8;
 	padding: 0 12px;
-	margin-bottom: 45px;
+	margin-bottom: 45px
 }
 
 .nav-label {
@@ -51,7 +47,7 @@ body {
 	text-transform: uppercase;
 	letter-spacing: 1px;
 	padding: 0 12px;
-	margin-bottom: 14px;
+	margin-bottom: 14px
 }
 
 .nav-item {
@@ -61,16 +57,16 @@ body {
 	color: #aebbd0;
 	text-decoration: none;
 	margin-bottom: 8px;
-	font-size: 14px;
+	font-size: 14px
 }
 
 .nav-item:hover, .nav-item.active {
 	background: #222d49;
-	color: #a5b4fc;
+	color: #a5b4fc
 }
 
 .sidebar-bottom {
-	margin-top: auto;
+	margin-top: auto
 }
 
 .user-profile {
@@ -78,7 +74,7 @@ body {
 	padding: 20px 10px 0;
 	display: flex;
 	align-items: center;
-	gap: 12px;
+	gap: 12px
 }
 
 .avatar {
@@ -88,24 +84,23 @@ body {
 	border-radius: 50%;
 	display: grid;
 	place-items: center;
-	font-weight: bold;
+	font-weight: bold
 }
 
 .user-info p {
 	font-size: 13px;
-	font-weight: bold;
+	font-weight: bold
 }
 
 .user-info span {
 	color: #8290a8;
-	font-size: 11px;
+	font-size: 11px
 }
 
-/* Main */
 .main {
 	flex: 1;
 	padding: 35px 45px;
-	min-width: 0;
+	min-width: 0
 }
 
 .back-link {
@@ -113,11 +108,11 @@ body {
 	color: #a5b4fc;
 	text-decoration: none;
 	font-size: 14px;
-	margin-bottom: 30px;
+	margin-bottom: 30px
 }
 
 .back-link:hover {
-	color: white;
+	color: white
 }
 
 .roadmap-header {
@@ -125,7 +120,7 @@ body {
 	border: 1px solid #293653;
 	border-radius: 14px;
 	padding: 30px;
-	margin-bottom: 30px;
+	margin-bottom: 30px
 }
 
 .roadmap-label {
@@ -133,26 +128,26 @@ body {
 	font-size: 12px;
 	text-transform: uppercase;
 	letter-spacing: 1px;
-	margin-bottom: 14px;
+	margin-bottom: 14px
 }
 
 .roadmap-header h1 {
 	font-size: 30px;
 	margin-bottom: 12px;
-	overflow-wrap: anywhere;
+	overflow-wrap: anywhere
 }
 
 .roadmap-header p {
 	color: #aab7cc;
 	line-height: 1.7;
-	max-width: 800px;
+	max-width: 800px
 }
 
 .roadmap-info {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 12px;
-	margin-top: 22px;
+	margin-top: 22px
 }
 
 .info-chip {
@@ -160,57 +155,55 @@ body {
 	color: #c7d2fe;
 	padding: 9px 14px;
 	border-radius: 7px;
-	font-size: 12px;
+	font-size: 12px
 }
 
-/* Progress overview */
 .overview {
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
 	gap: 16px;
-	margin-bottom: 35px;
+	margin-bottom: 35px
 }
 
 .overview-card {
 	background: #111b2d;
 	border: 1px solid #25314a;
 	border-radius: 11px;
-	padding: 20px;
+	padding: 20px
 }
 
 .overview-card span {
 	color: #94a3b8;
-	font-size: 13px;
+	font-size: 13px
 }
 
 .overview-card h2 {
 	font-size: 27px;
-	margin-top: 12px;
+	margin-top: 12px
 }
 
-/* Subjects */
 .section-title {
 	font-size: 21px;
-	margin-bottom: 20px;
+	margin-bottom: 20px
 }
 
 .subject-list {
 	display: flex;
 	flex-direction: column;
-	gap: 15px;
+	gap: 15px
 }
 
 .subject-card {
 	background: #111b2d;
 	border: 1px solid #25314a;
 	border-radius: 11px;
-	overflow: hidden;
+	overflow: hidden
 }
 
 .subject-heading {
 	width: 100%;
 	background: transparent;
-	border: none;
+	border: 0;
 	color: white;
 	padding: 20px;
 	display: flex;
@@ -218,46 +211,46 @@ body {
 	justify-content: space-between;
 	text-align: left;
 	cursor: pointer;
-	gap: 15px;
+	gap: 15px
 }
 
 .subject-heading:hover {
-	background: #17233a;
+	background: #17233a
 }
 
 .subject-heading h3 {
 	font-size: 16px;
-	margin-bottom: 6px;
+	margin-bottom: 6px
 }
 
 .subject-heading p {
 	color: #94a3b8;
-	font-size: 12px;
+	font-size: 12px
 }
 
 .subject-number {
 	color: #a5b4fc;
 	font-size: 12px;
-	margin-right: 10px;
+	margin-right: 10px
 }
 
 .arrow {
 	color: #a5b4fc;
 	font-size: 18px;
-	transition: transform 0.2s;
+	transition: transform .2s
 }
 
 .subject-card.open .arrow {
-	transform: rotate(180deg);
+	transform: rotate(180deg)
 }
 
 .subject-content {
 	display: none;
-	padding: 0 20px 20px;
+	padding: 0 20px 20px
 }
 
 .subject-card.open .subject-content {
-	display: block;
+	display: block
 }
 
 .topic-card {
@@ -265,19 +258,19 @@ body {
 	padding: 12px 16px;
 	margin: 10px 0;
 	background: #172238;
-	border-radius: 0 8px 8px 0;
+	border-radius: 0 8px 8px 0
 }
 
 .topic-card h4 {
 	font-size: 14px;
-	margin-bottom: 12px;
+	margin-bottom: 12px
 }
 
 .subtopic-list {
 	list-style: none;
 	display: flex;
 	flex-direction: column;
-	gap: 9px;
+	gap: 9px
 }
 
 .subtopic-list li {
@@ -286,13 +279,36 @@ body {
 	display: flex;
 	align-items: center;
 	gap: 10px;
-	line-height: 1.5;
+	line-height: 1.5
 }
 
 .subtopic-list li::before {
 	content: "○";
 	color: #818cf8;
 	font-size: 14px;
+	flex-shrink: 0
+}
+
+.subtopic-btn {
+	width: 100%;
+	background: transparent;
+	border: 0;
+	color: #aebbd0;
+	text-align: left;
+	font-size: 13px;
+	padding: 9px 10px;
+	cursor: pointer;
+	border-radius: 6px
+}
+
+.subtopic-btn:hover {
+	background: #263253;
+	color: #c7d2fe
+}
+
+.subtopic-btn:disabled {
+	opacity: .6;
+	cursor: wait
 }
 
 .state-message {
@@ -302,417 +318,264 @@ body {
 	padding: 35px 20px;
 	text-align: center;
 	color: #94a3b8;
-	line-height: 1.7;
+	line-height: 1.7
 }
 
 .state-message h2 {
 	color: white;
 	margin-bottom: 10px;
-	font-size: 20px;
+	font-size: 20px
 }
 
-@media ( max-width : 800px) {
+.state-message p {
+	overflow-wrap: anywhere
+}
+
+@media ( max-width :800px) {
 	.sidebar {
 		width: 75px;
-		padding: 25px 10px;
+		padding: 25px 10px
 	}
 	.logo {
 		font-size: 0;
 		padding: 0;
-		text-align: center;
+		text-align: center
 	}
 	.logo::after {
 		content: "D";
-		font-size: 25px;
+		font-size: 25px
 	}
 	.nav-label, .nav-item span, .user-info {
-		display: none;
+		display: none
 	}
 	.nav-item {
 		text-align: center;
-		padding: 14px 5px;
+		padding: 14px 5px
 	}
 	.main {
-		padding: 25px 18px;
+		padding: 25px 18px
 	}
 	.overview {
-		grid-template-columns: 1fr;
+		grid-template-columns: 1fr
 	}
 }
 
-@media ( max-width : 500px) {
+@media ( max-width :500px) {
 	.roadmap-header {
-		padding: 22px;
+		padding: 22px
 	}
 	.roadmap-header h1 {
-		font-size: 24px;
+		font-size: 24px
 	}
 	.subject-heading {
-		padding: 16px;
+		padding: 16px
 	}
 }
 </style>
 </head>
-
 <body>
-
 	<div class="layout">
-
-		<!-- Sidebar -->
 		<aside class="sidebar">
-
 			<div class="logo">DevTracker.</div>
-
 			<div class="nav-label">Workspace</div>
-
-			<a href="dashboard.html" class="nav-item"> ⌂ <span>Dashboard</span>
-			</a> <a href="test-roadmap.html" class="nav-item"> ✦ <span>Create
-					Roadmap</span>
-			</a> <a href="dashboard.html#roadmaps" class="nav-item active"> ▤ <span>My
-					Roadmaps</span>
-			</a> <a href="#" class="nav-item"> ◷ <span>Learning Progress</span>
-			</a>
-
+			<a href="dashboard.html" class="nav-item">⌂ <span>Dashboard</span></a>
+			<a href="test-roadmap.html" class="nav-item">✦ <span>Create
+					Roadmap</span></a> <a href="dashboard.html#roadmaps" class="nav-item active">▤
+				<span>My Roadmaps</span>
+			</a> <a href="#" class="nav-item">◷ <span>Learning Progress</span></a>
 			<div class="sidebar-bottom">
-
 				<div class="user-profile">
 					<div class="avatar">S</div>
-
 					<div class="user-info">
 						<p>Student</p>
 						<span>Free Account</span>
 					</div>
 				</div>
-
 			</div>
-
 		</aside>
-
-		<!-- Main Content -->
 		<main class="main">
-
-			<a href="dashboard.html" class="back-link"> ← Back to Dashboard </a>
-
+			<a href="dashboard.html" class="back-link">← Back to Dashboard</a>
 			<div id="pageContent">
-
 				<div class="state-message">Loading your roadmap...</div>
-
 			</div>
-
 		</main>
-
 	</div>
-
 	<script>
-
-// Check login
+// Login protection
 if (sessionStorage.getItem("devtracker_logged_in") !== "true") {
     window.location.href = "/";
 }
 
-// Get roadmap ID from URL
 const params = new URLSearchParams(window.location.search);
 const roadmapId = params.get("id");
-
-// Main page container
 const pageContent = document.getElementById("pageContent");
 
-// Display errors
-function showError(message) {
-
-    pageContent.replaceChildren();
-
-    const box = document.createElement("div");
-    box.className = "state-message";
-
-    const heading = document.createElement("h2");
-    heading.textContent = "Unable to load roadmap";
-
-    const description = document.createElement("p");
-    description.textContent = message;
-
-    const back = document.createElement("a");
-    back.href = "dashboard.html";
-    back.className = "back-link";
-    back.textContent = "Return to Dashboard";
-    back.style.marginTop = "20px";
-
-    box.append(heading, description, back);
-    pageContent.appendChild(box);
-}
-
-// Create an element safely
 function createElement(tag, className, text) {
-
     const element = document.createElement(tag);
-
-    if (className) {
-        element.className = className;
-    }
-
-    if (text !== undefined) {
-        element.textContent = text;
-    }
-
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
     return element;
 }
 
-// Render roadmap
-function renderRoadmap(data) {
+function showError(message) {
+    pageContent.replaceChildren();
+    const box = createElement("div", "state-message");
+    box.append(
+        createElement("h2", "", "Unable to load roadmap"),
+        createElement("p", "", message)
+    );
+    const back = createElement("a", "back-link", "Return to Dashboard");
+    back.href = "dashboard.html";
+    back.style.marginTop = "20px";
+    box.appendChild(back);
+    pageContent.appendChild(box);
+}
 
+function renderRoadmap(data) {
     pageContent.replaceChildren();
 
-    // Header
     const header = createElement("section", "roadmap-header");
-
-    header.appendChild(
-        createElement("div", "roadmap-label", "YOUR LEARNING ROADMAP")
+    header.append(
+        createElement("div", "roadmap-label", "YOUR LEARNING ROADMAP"),
+        createElement("h1", "", data.title || "Untitled Roadmap"),
+        createElement("p", "", data.description || "Your personalized learning journey.")
     );
-
-    header.appendChild(
-        createElement("h1", "", data.title || "Untitled Roadmap")
-    );
-
-    header.appendChild(
-        createElement(
-            "p",
-            "",
-            data.description || "Your personalized learning journey."
-        )
-    );
-
     const info = createElement("div", "roadmap-info");
-
-    const duration = createElement(
-        "span",
-        "info-chip",
-        "Duration: " + (data.duration || "Not specified")
-    );
-
-    info.appendChild(duration);
+    info.appendChild(createElement("span", "info-chip", "Duration: " + (data.duration || "Not specified")));
     header.appendChild(info);
-
     pageContent.appendChild(header);
 
-    // Overview
     const subjects = Array.isArray(data.subjects) ? data.subjects : [];
-
     let topicCount = 0;
     let subtopicCount = 0;
-
     subjects.forEach(subject => {
-
-        const topics = Array.isArray(subject.topics)
-            ? subject.topics
-            : [];
-
+        const topics = Array.isArray(subject.topics) ? subject.topics : [];
         topicCount += topics.length;
-
         topics.forEach(topic => {
-
-            if (Array.isArray(topic.subtopics)) {
-                subtopicCount += topic.subtopics.length;
-            }
-
+            if (Array.isArray(topic.subtopics)) subtopicCount += topic.subtopics.length;
         });
-
     });
 
     const overview = createElement("section", "overview");
-
-    const stats = [
-        ["Total Subjects", subjects.length],
-        ["Total Topics", topicCount],
-        ["Total Subtopics", subtopicCount]
-    ];
-
-    stats.forEach(stat => {
-
+    [["Total Subjects", subjects.length], ["Total Topics", topicCount], ["Total Subtopics", subtopicCount]].forEach(stat => {
         const card = createElement("div", "overview-card");
-
-        card.appendChild(createElement("span", "", stat[0]));
-        card.appendChild(createElement("h2", "", stat[1]));
-
+        card.append(createElement("span", "", stat[0]), createElement("h2", "", stat[1]));
         overview.appendChild(card);
-
     });
-
     pageContent.appendChild(overview);
-
-    // Subject section
-    pageContent.appendChild(
-        createElement("h2", "section-title", "Your Learning Path")
-    );
+    pageContent.appendChild(createElement("h2", "section-title", "Your Learning Path"));
 
     const subjectList = createElement("div", "subject-list");
-
     if (subjects.length === 0) {
-
-        subjectList.appendChild(
-            createElement(
-                "div",
-                "state-message",
-                "No subjects were found in this roadmap."
-            )
-        );
-
+        subjectList.appendChild(createElement("div", "state-message", "No subjects were found in this roadmap."));
     }
 
     subjects.forEach((subject, index) => {
-
         const subjectCard = createElement("div", "subject-card");
-
         const heading = createElement("button", "subject-heading");
         heading.type = "button";
-
         const headingText = createElement("div");
-
         const title = createElement("h3");
-        const number = createElement(
-            "span",
-            "subject-number",
-            "SUBJECT " + (index + 1)
-        );
-
-        title.appendChild(number);
-        title.appendChild(
+        title.append(
+            createElement("span", "subject-number", "SUBJECT " + (index + 1)),
             document.createTextNode(subject.name || "Untitled Subject")
         );
-
-        const topicTotal = Array.isArray(subject.topics)
-            ? subject.topics.length
-            : 0;
-
-        const subtitle = createElement(
-            "p",
-            "",
-            topicTotal + " topics"
-        );
-
-        headingText.append(title, subtitle);
-
-        const arrow = createElement("span", "arrow", "⌄");
-
-        heading.append(headingText, arrow);
-
-        heading.addEventListener("click", () => {
-            subjectCard.classList.toggle("open");
-        });
-
+        const topics = Array.isArray(subject.topics) ? subject.topics : [];
+        headingText.append(title, createElement("p", "", topics.length + " topics"));
+        heading.append(headingText, createElement("span", "arrow", "⌄"));
+        heading.addEventListener("click", () => subjectCard.classList.toggle("open"));
         subjectCard.appendChild(heading);
 
-        // Topics
         const subjectContent = createElement("div", "subject-content");
-
-        const topics = Array.isArray(subject.topics)
-            ? subject.topics
-            : [];
-
         topics.forEach((topic, topicIndex) => {
-
             const topicCard = createElement("div", "topic-card");
-
-            topicCard.appendChild(
-                createElement(
-                    "h4",
-                    "",
-                    (topicIndex + 1) + ". " +
-                    (topic.name || "Untitled Topic")
-                )
-            );
-
+            topicCard.appendChild(createElement("h4", "", (topicIndex + 1) + ". " + (topic.name || "Untitled Topic")));
             const subtopicList = createElement("ul", "subtopic-list");
-
-            const subtopics = Array.isArray(topic.subtopics)
-                ? topic.subtopics
-                : [];
+            const subtopics = Array.isArray(topic.subtopics) ? topic.subtopics : [];
 
             subtopics.forEach(subtopic => {
-
-                subtopicList.appendChild(
-                    createElement("li", "", subtopic)
-                );
-
+                const item = createElement("li");
+                const button = createElement("button", "subtopic-btn", "✦ " + subtopic);
+                button.type = "button";
+                button.addEventListener("click", () => generateLesson(subject.name, topic.name, subtopic, button));
+                item.appendChild(button);
+                subtopicList.appendChild(item);
             });
 
-            if (subtopics.length === 0) {
-                subtopicList.appendChild(
-                    createElement("li", "", "No subtopics available")
-                );
-            }
-
+            if (subtopics.length === 0) subtopicList.appendChild(createElement("li", "", "No subtopics available"));
             topicCard.appendChild(subtopicList);
             subjectContent.appendChild(topicCard);
-
         });
-
         subjectCard.appendChild(subjectContent);
         subjectList.appendChild(subjectCard);
-
     });
-
     pageContent.appendChild(subjectList);
-
     document.title = (data.title || "Roadmap") + " | DevTracker";
 }
 
-// Fetch roadmap from backend
-async function loadRoadmap() {
+// Request HTML from Spring Boot, then open the dedicated lesson page.
+async function generateLesson(subject, topic, subtopic, button) {
+    const originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = "Generating lesson...";
 
+    try {
+        const response = await fetch("/api/learning/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                subject,
+                topic,
+                subtopic,
+                currentLevel: "Beginner"
+            })
+        });
+
+        const html = await response.text();
+        if (!response.ok) throw new Error(html || "Lesson generation failed.");
+        if (!html.trim().toLowerCase().startsWith("<!doctype html") && !html.trim().toLowerCase().startsWith("<html")) {
+            throw new Error("The server did not return a complete HTML lesson. Check LearningService and LearningController.");
+        }
+
+        // Temporary handoff to lesson.html. The lesson itself remains cached in MySQL.
+        sessionStorage.setItem("devtracker_current_lesson_html", html);
+        sessionStorage.setItem("devtracker_current_lesson_title", subtopic);
+        sessionStorage.setItem("devtracker_return_roadmap", window.location.href);
+        window.location.href = "lesson.html";
+    } catch (error) {
+        console.error("Lesson generation error:", error);
+        alert("Unable to open lesson: " + error.message);
+        button.disabled = false;
+        button.textContent = originalText;
+    }
+}
+
+async function loadRoadmap() {
     if (!roadmapId || !/^\d+$/.test(roadmapId)) {
         showError("Invalid roadmap ID. Please select a roadmap from your dashboard.");
         return;
     }
-
     try {
-
-        const response = await fetch(
-            "/api/roadmaps/" + encodeURIComponent(roadmapId)
-        );
-
+        const response = await fetch("/api/roadmaps/" + encodeURIComponent(roadmapId));
         if (!response.ok) {
-
-            if (response.status === 404) {
-                throw new Error("This roadmap does not exist.");
-            }
-
+            if (response.status === 404) throw new Error("This roadmap does not exist.");
             throw new Error("Server error while retrieving the roadmap.");
         }
-
         const result = await response.json();
-
-        // Parse JSON stored in database
         let roadmapData = result.roadmap_json;
-
-        if (typeof roadmapData === "string") {
-            roadmapData = JSON.parse(roadmapData);
-        }
-
-        if (!roadmapData || typeof roadmapData !== "object") {
-            throw new Error("The saved roadmap data is invalid.");
-        }
-
-        // Use saved database metadata as fallback
+        if (typeof roadmapData === "string") roadmapData = JSON.parse(roadmapData);
+        if (!roadmapData || typeof roadmapData !== "object") throw new Error("The saved roadmap data is invalid.");
         roadmapData.title = roadmapData.title || result.title;
-        roadmapData.description =
-            roadmapData.description || result.description;
-        roadmapData.duration =
-            roadmapData.duration || result.duration;
-
+        roadmapData.description = roadmapData.description || result.description;
+        roadmapData.duration = roadmapData.duration || result.duration;
         renderRoadmap(roadmapData);
-
     } catch (error) {
-
         console.error("Roadmap loading error:", error);
         showError(error.message || "Something went wrong.");
-
     }
 }
 
-// Start
 loadRoadmap();
-
 </script>
-
 </body>
 </html>
