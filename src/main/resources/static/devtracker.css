@@ -544,7 +544,33 @@ select:focus-visible, .roadmap-card:focus-visible {
 	.main { padding: 22px 18px 96px; }
 	.hero, .roadmap-header, .heading { padding: 30px 24px 26px; }
 }
+.pdf-hint {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #5b5f68;
+}
 
+.pdf-notice {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    max-width: 360px;
+    padding: 16px 18px;
+    background: #1f4d3a;
+    color: #ffffff;
+    border: 1.5px solid #16181d;
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 1.5;
+    z-index: 9999;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+}
+
+.pdf-notice strong {
+    display: block;
+    color: #f6e05e;
+    margin-bottom: 4px;
+}
 @media (max-width: 550px) {
 	.date { display: none; }
 	.hero, .roadmap-header, .heading { padding: 24px 18px 22px; box-shadow: 4px 4px 0 var(--ink); }

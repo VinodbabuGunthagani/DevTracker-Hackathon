@@ -11,90 +11,100 @@
 
 <body>
 
-<div class="layout">
+	<div class="layout">
 
-    <!-- Sidebar -->
-    <aside class="sidebar">
+		<!-- Sidebar -->
+		<aside class="sidebar">
 
-        <div class="logo"><span class="logo-symbol"></span><span class="logo-text">DevTracker</span></div>
+			<div class="logo">
+				<span class="logo-symbol"></span><span class="logo-text">DevTracker</span>
+			</div>
 
-        <div class="nav-label">Workspace</div>
+			<div class="nav-label">Workspace</div>
 
-        <a href="dashboard.html" class="nav-item active"><span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span></a>
-        <a href="test-roadmap.html" class="nav-item"><span class="nav-icon">+</span><span class="nav-text">Create Roadmap</span></a>
-        <a href="#roadmaps" class="nav-item"><span class="nav-icon">▤</span><span class="nav-text">My Roadmaps</span></a>
-        
-
-        <div class="sidebar-bottom">
-            <div class="user-profile">
-                <div class="avatar">S</div>
-                <div class="user-info">
-                    <p>Student</p>
-                    <span>Free Account</span>
-                </div>
-            </div>
-        </div>
-
-    </aside>
-
-    <!-- Main Content -->
-    <main class="main">
-
-        <header class="topbar">
-            <div>
-                <h2>Dashboard</h2>
-                <p>Your personal learning workspace</p>
-            </div>
-            <div class="date" id="currentDate"></div>
-        </header>
-
-        <!-- Hero -->
-        <section class="hero">
-
-            <div class="hero-main">
-                <div class="hero-line"></div>
-                <p class="hero-eyebrow">Your learning journey</p>
-                <h1>Welcome back, Student</h1>
-                <p>Keep learning, keep growing. Your next achievement starts here.</p>
-                <a href="test-roadmap.html" class="primary-btn">+ Create Roadmap</a>
-            </div>
-
-            <div class="hero-meta">
-                <div>
-                    <span class="meta-label">Roadmaps</span>
-                    <strong id="totalRoadmaps">0</strong>
-                </div>
-                
-                
-            </div>
-
-        </section>
-
-        <!-- My Roadmaps -->
-        <section id="roadmaps">
-
-            <div class="section-header">
-                <div>
-                    <h2>My roadmaps</h2>
-                    <span>Open one to study, or download it as a PDF study book.</span>
-                </div>
-            </div>
-
-            <div class="roadmaps" id="roadmapList">
-                <div class="empty">
-                    <h3>Loading roadmaps...</h3>
-                    <p>Fetching your saved learning paths.</p>
-                </div>
-            </div>
-
-        </section>
-
-    </main>
-
-</div>
+			<a href="dashboard.html" class="nav-item active"><span
+				class="nav-icon">⌂</span><span class="nav-text">Dashboard</span></a> <a
+				href="test-roadmap.html" class="nav-item"><span class="nav-icon">+</span><span
+				class="nav-text">Create Roadmap</span></a> <a href="#roadmaps"
+				class="nav-item"><span class="nav-icon">▤</span><span
+				class="nav-text">My Roadmaps</span></a>
 
 
-<script>
+			<div class="sidebar-bottom">
+				<div class="user-profile">
+					<div class="avatar">S</div>
+					<div class="user-info">
+						<p>Student</p>
+						<span>Free Account</span>
+					</div>
+				</div>
+			</div>
+
+		</aside>
+
+		<!-- Main Content -->
+		<main class="main">
+
+			<header class="topbar">
+				<div>
+					<h2>Dashboard</h2>
+					<p>Your personal learning workspace</p>
+				</div>
+				<div class="date" id="currentDate"></div>
+			</header>
+
+			<!-- Hero -->
+			<section class="hero">
+
+				<div class="hero-main">
+					<div class="hero-line"></div>
+					<p class="hero-eyebrow">Your learning journey</p>
+					<h1>Welcome back, Student</h1>
+					<p>Keep learning, keep growing. Your next achievement starts
+						here.</p>
+					<a href="test-roadmap.html" class="primary-btn">+ Create
+						Roadmap</a>
+				</div>
+
+				<div class="hero-meta">
+					<div>
+						<span class="meta-label">Roadmaps</span> <strong
+							id="totalRoadmaps">0</strong>
+					</div>
+
+
+				</div>
+
+			</section>
+
+			<!-- My Roadmaps -->
+			<section id="roadmaps">
+
+				<div class="section-header">
+					<div>
+						<h2>My roadmaps</h2>
+						<span>Open one to study, or download it as a PDF study
+							book.</span>
+						<p class="pdf-hint">PDF downloads can take 2 to 5 minutes on
+							our free hosting. Keep the tab open until the file downloads.</p>
+					</div>
+				</div>
+
+				<div class="roadmaps" id="roadmapList">
+					<div class="empty">
+						<h3>Loading roadmaps...</h3>
+						<p>Fetching your saved learning paths.</p>
+					</div>
+				</div>
+
+			</section>
+
+		</main>
+
+	</div>
+
+
+	<script>
 
 // ==========================================
 // LOGIN GUARD
@@ -212,7 +222,30 @@ async function loadRoadmaps() {
                 downloadButton
             );
 
+            function showPdfNotice() {
+                if (document.getElementById("pdfNotice")) return;
+                const notice = document.createElement("div");
+                notice.id = "pdfNotice";
+                notice.className = "pdf-notice";
+                notice.setAttribute("role", "status");
+                notice.innerHTML = `
+                    <strong>Please keep this tab open</strong>
+                    DevTracker runs on free hosting, so the server sleeps when idle.
+                    When it wakes up it may need to reload its dependencies, so building
+                    the PDF can take 2 to 5 minutes.
+                `;
+                document.body.appendChild(notice);
+            }
 
+            function hidePdfNotice() {
+                const notice = document.getElementById("pdfNotice");
+                if (notice) notice.remove();
+            }
+
+            function warnBeforeLeaving(event) {
+                event.preventDefault();
+                event.returnValue = "";
+            }
             // OPEN ROADMAP
 
             const openRoadmap = () => {
@@ -1130,7 +1163,7 @@ const designCSS = `
 
         // 7. Generate PDF using Spring Boot + Playwright
 
-        button.textContent = "Building PDF...May take time since free hosting";
+        button.textContent = "Building PDF...May take time ";
 
         // Build a complete HTML document for Chromium
         const completeHTML = `
