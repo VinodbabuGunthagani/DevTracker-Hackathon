@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -7,428 +6,98 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DevTracker | Dashboard</title>
 
-<style>
-* {
-	margin: 0;
-	padding: 0;
-	box-sizing: border-box;
-	font-family: Arial, sans-serif;
-}
-
-body {
-	background: #090d18;
-	color: #f8fafc;
-	min-height: 100vh;
-}
-
-.layout {
-	display: flex;
-	min-height: 100vh;
-}
-
-/* Sidebar */
-.sidebar {
-	width: 245px;
-	background: #101728;
-	border-right: 1px solid #202b40;
-	padding: 28px 18px;
-	display: flex;
-	flex-direction: column;
-}
-
-.logo {
-	font-size: 25px;
-	font-weight: bold;
-	color: #818cf8;
-	padding: 0 12px;
-	margin-bottom: 45px;
-}
-
-.nav-label {
-	color: #64748b;
-	font-size: 11px;
-	text-transform: uppercase;
-	letter-spacing: 1px;
-	padding: 0 12px;
-	margin-bottom: 14px;
-}
-
-.nav-item {
-	display: block;
-	padding: 13px 14px;
-	border-radius: 8px;
-	color: #aebbd0;
-	text-decoration: none;
-	margin-bottom: 8px;
-	font-size: 14px;
-}
-
-.nav-item.active, .nav-item:hover {
-	background: #222d49;
-	color: #a5b4fc;
-}
-
-.sidebar-bottom {
-	margin-top: auto;
-}
-
-.user-profile {
-	border-top: 1px solid #263149;
-	padding: 20px 10px 0;
-	display: flex;
-	align-items: center;
-	gap: 12px;
-}
-
-.avatar {
-	background: #4338ca;
-	width: 38px;
-	height: 38px;
-	border-radius: 50%;
-	display: grid;
-	place-items: center;
-	font-weight: bold;
-}
-
-.user-info p {
-	font-size: 13px;
-	font-weight: bold;
-}
-
-.user-info span {
-	color: #8290a8;
-	font-size: 11px;
-}
-
-/* Main */
-.main {
-	flex: 1;
-	padding: 35px 45px;
-	min-width: 0;
-}
-
-.topbar {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	margin-bottom: 42px;
-}
-
-.topbar h2 {
-	font-size: 23px;
-}
-
-.topbar p {
-	color: #8290a8;
-	font-size: 13px;
-	margin-top: 7px;
-}
-
-.date {
-	color: #94a3b8;
-	font-size: 13px;
-}
-
-.welcome h1 {
-	font-size: 31px;
-	margin-bottom: 10px;
-}
-
-.welcome p {
-	color: #94a3b8;
-	line-height: 1.6;
-}
-
-/* Stats */
-.stats {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 18px;
-	margin: 30px 0 40px;
-}
-
-.stat-card {
-	background: #111b2d;
-	border: 1px solid #25314a;
-	padding: 22px;
-	border-radius: 12px;
-}
-
-.stat-card span {
-	color: #94a3b8;
-	font-size: 13px;
-}
-
-.stat-card h2 {
-	font-size: 29px;
-	margin-top: 13px;
-}
-
-/* Roadmaps */
-.section-header {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	margin-bottom: 20px;
-}
-
-.section-header h2 {
-	font-size: 20px;
-}
-
-.primary-btn {
-	background: #6366f1;
-	color: white;
-	border: none;
-	padding: 12px 19px;
-	border-radius: 8px;
-	font-weight: bold;
-	cursor: pointer;
-	text-decoration: none;
-	font-size: 13px;
-}
-
-.primary-btn:hover {
-	background: #4f46e5;
-}
-
-.roadmaps {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-	gap: 18px;
-}
-
-.roadmap-card {
-	background: #111b2d;
-	border: 1px solid #25314a;
-	border-radius: 12px;
-	padding: 22px;
-	transition: 0.2s;
-	cursor: pointer;
-}
-
-.roadmap-card:hover {
-	border-color: #6366f1;
-	transform: translateY(-3px);
-}
-
-.roadmap-icon {
-	width: 42px;
-	height: 42px;
-	border-radius: 10px;
-	display: grid;
-	place-items: center;
-	background: #252d52;
-	color: #a5b4fc;
-	font-size: 20px;
-	margin-bottom: 18px;
-}
-
-.roadmap-card h3 {
-	font-size: 16px;
-	margin-bottom: 10px;
-	overflow-wrap: anywhere;
-}
-
-.roadmap-card p {
-	font-size: 12px;
-	color: #94a3b8;
-	line-height: 1.6;
-}
-
-.roadmap-meta {
-	border-top: 1px solid #29354b;
-	margin-top: 20px;
-	padding-top: 14px;
-	color: #8290a8;
-	font-size: 12px;
-	display: flex;
-	justify-content: space-between;
-	gap: 8px;
-}
-
-.empty {
-	border: 1px dashed #35415a;
-	border-radius: 12px;
-	padding: 45px 20px;
-	text-align: center;
-	color: #94a3b8;
-	grid-column: 1/-1;
-}
-
-.empty h3 {
-	color: white;
-	margin-bottom: 10px;
-}
-
-@media ( max-width : 800px) {
-	.sidebar {
-		width: 75px;
-		padding: 25px 10px;
-	}
-	.logo {
-		font-size: 0;
-		padding: 0;
-		text-align: center;
-	}
-	.logo::after {
-		content: "D";
-		font-size: 25px;
-	}
-	.nav-label, .nav-item span, .user-info {
-		display: none;
-	}
-	.nav-item {
-		text-align: center;
-		padding: 14px 5px;
-	}
-	.main {
-		padding: 25px 18px;
-	}
-	.stats {
-		grid-template-columns: 1fr;
-	}
-}
-
-@media ( max-width : 500px) {
-	.date {
-		display: none;
-	}
-	.section-header {
-		align-items: flex-start;
-		gap: 12px;
-		flex-direction: column;
-	}
-}
-.roadmap-card {
-    position: relative;
-}
-
-.roadmap-download-btn {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    width: 34px;
-    height: 34px;
-    border: 1px solid #35415a;
-    border-radius: 8px;
-    background: #252d52;
-    color: #a5b4fc;
-    font-size: 20px;
-    cursor: pointer;
-}
-
-.roadmap-download-btn:hover {
-    background: #4338ca;
-}
-</style>
+<link rel="stylesheet" href="devtracker.css">
 </head>
 
 <body>
 
-	<div class="layout">
+<div class="layout">
 
-		<!-- Sidebar -->
-		<aside class="sidebar">
+    <!-- Sidebar -->
+    <aside class="sidebar">
 
-			<div class="logo">DevTracker.</div>
+        <div class="logo"><span class="logo-symbol"></span><span class="logo-text">DevTracker</span></div>
 
-			<div class="nav-label">Workspace</div>
+        <div class="nav-label">Workspace</div>
 
-			<a href="dashboard.html" class="nav-item active"> ⌂ <span>Dashboard</span>
-			</a> <a href="test-roadmap.html" class="nav-item"> ✦ <span>Create
-					Roadmap</span>
-			</a> <a href="#roadmaps" class="nav-item"> ▤ <span>My Roadmaps</span>
-			</a> <a href="#" class="nav-item"> ◷ <span>Learning Progress</span>
-			</a>
+        <a href="dashboard.html" class="nav-item active"><span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span></a>
+        <a href="test-roadmap.html" class="nav-item"><span class="nav-icon">+</span><span class="nav-text">Create Roadmap</span></a>
+        <a href="#roadmaps" class="nav-item"><span class="nav-icon">▤</span><span class="nav-text">My Roadmaps</span></a>
+        <a href="#" class="nav-item"><span class="nav-icon">◷</span><span class="nav-text">Learning Progress</span></a>
 
-			<div class="sidebar-bottom">
+        <div class="sidebar-bottom">
+            <div class="user-profile">
+                <div class="avatar">S</div>
+                <div class="user-info">
+                    <p>Student</p>
+                    <span>Free Account</span>
+                </div>
+            </div>
+        </div>
 
-				<div class="user-profile">
+    </aside>
 
-					<div class="avatar">S</div>
+    <!-- Main Content -->
+    <main class="main">
 
-					<div class="user-info">
-						<p>Student</p>
-						<span>Free Account</span>
-					</div>
+        <header class="topbar">
+            <div>
+                <h2>Dashboard</h2>
+                <p>Your personal learning workspace</p>
+            </div>
+            <div class="date" id="currentDate"></div>
+        </header>
 
-				</div>
+        <!-- Hero -->
+        <section class="hero">
 
-			</div>
+            <div class="hero-main">
+                <div class="hero-line"></div>
+                <p class="hero-eyebrow">Your learning journey</p>
+                <h1>Welcome back, Student</h1>
+                <p>Keep learning, keep growing. Your next achievement starts here.</p>
+                <a href="test-roadmap.html" class="primary-btn">+ Create Roadmap</a>
+            </div>
 
-		</aside>
+            <div class="hero-meta">
+                <div>
+                    <span class="meta-label">Roadmaps</span>
+                    <strong id="totalRoadmaps">0</strong>
+                </div>
+                <div>
+                    <span class="meta-label">Topics completed</span>
+                    <strong>0</strong>
+                </div>
+                <div>
+                    <span class="meta-label">Learning hours</span>
+                    <strong>0</strong>
+                </div>
+            </div>
 
-		<!-- Main Content -->
-		<main class="main">
+        </section>
 
-			<header class="topbar">
+        <!-- My Roadmaps -->
+        <section id="roadmaps">
 
-				<div>
-					<h2>Dashboard</h2>
-					<p>Your personal learning workspace</p>
-				</div>
+            <div class="section-header">
+                <div>
+                    <h2>My roadmaps</h2>
+                    <span>Open one to study, or download it as a PDF study book.</span>
+                </div>
+            </div>
 
-				<div class="date" id="currentDate"></div>
+            <div class="roadmaps" id="roadmapList">
+                <div class="empty">
+                    <h3>Loading roadmaps...</h3>
+                    <p>Fetching your saved learning paths.</p>
+                </div>
+            </div>
 
-			</header>
+        </section>
 
-			<!-- Welcome -->
-			<section class="welcome">
+    </main>
 
-				<h1>Welcome back, Student 👋</h1>
-
-				<p>Keep learning, keep growing. Your next achievement starts
-					here.</p>
-
-			</section>
-
-			<!-- Statistics -->
-			<section class="stats">
-
-				<div class="stat-card">
-					<span>Total Roadmaps</span>
-					<h2 id="totalRoadmaps">0</h2>
-				</div>
-
-				<div class="stat-card">
-					<span>Topics Completed</span>
-					<h2>0</h2>
-				</div>
-
-				<div class="stat-card">
-					<span>Learning Hours</span>
-					<h2>0</h2>
-				</div>
-
-			</section>
-
-			<!-- My Roadmaps -->
-			<section id="roadmaps">
-
-				<div class="section-header">
-
-					<h2>My Roadmaps</h2>
-
-					<a href="test-roadmap.html" class="primary-btn"> + Create
-						Roadmap </a>
-
-				</div>
-
-				<div class="roadmaps" id="roadmapList">
-
-					<div class="empty">
-						<h3>Loading roadmaps...</h3>
-						<p>Fetching your saved learning paths.</p>
-					</div>
-
-				</div>
-
-			</section>
-
-		</main>
-
-	</div>
+</div>
 
 
 <script>
@@ -494,10 +163,12 @@ async function loadRoadmaps() {
 
             const card = document.createElement("div");
             card.className = "roadmap-card";
+            card.tabIndex = 0;
+            card.setAttribute("role", "link");
 
             const icon = document.createElement("div");
             icon.className = "roadmap-icon";
-            icon.textContent = "✦";
+            icon.textContent = "Roadmap";
 
             const title = document.createElement("h3");
             title.textContent = roadmap.title;
@@ -527,6 +198,7 @@ async function loadRoadmaps() {
             downloadButton.className = "roadmap-download-btn";
             downloadButton.type = "button";
             downloadButton.title = "Download study book as PDF";
+            downloadButton.setAttribute("aria-label", "Download study book as PDF");
             downloadButton.textContent = "↓";
 
             downloadButton.addEventListener("click", event => {
@@ -549,12 +221,21 @@ async function loadRoadmaps() {
 
             // OPEN ROADMAP
 
-            card.addEventListener("click", () => {
+            const openRoadmap = () => {
 
                 window.location.href =
                     "/roadmap.html?id=" +
                     encodeURIComponent(roadmap.id);
 
+            };
+
+            card.addEventListener("click", openRoadmap);
+
+            card.addEventListener("keydown", event => {
+                if (event.target === card && (event.key === "Enter" || event.key === " ")) {
+                    event.preventDefault();
+                    openRoadmap();
+                }
             });
 
             roadmapList.appendChild(card);
@@ -707,7 +388,7 @@ async function downloadStudyBook(roadmap, button) {
                     <h1>${escapeHTML(lesson.subtopic)}</h1>
                     <p>${escapeHTML(lesson.subject)} / ${escapeHTML(lesson.topic)}</p>
                 </div>
-                <div class="divider-footer">YOUR LEARNING JOURNEY</div>
+                <div class="divider-footer">Your learning journey</div>
             </section>
 
             <section class="book-chapter">
@@ -763,14 +444,14 @@ async function downloadStudyBook(roadmap, button) {
                 flex-direction: column;
                 justify-content: center;
                 padding: 65px;
-                background: #101728;
+                background: #1f4d3a;
                 color: white;
                 position: relative;
                 overflow: hidden;
             }
 
             .devtracker-pdf-book .cover-brand {
-                color: #a5b4fc;
+                color: #f6e05e;
                 font-size: 22px;
                 font-weight: bold;
                 margin-bottom: 100px;
@@ -790,7 +471,7 @@ async function downloadStudyBook(roadmap, button) {
 
             .devtracker-pdf-book .cover-footer {
                 margin-top: 150px;
-                color: #a5b4fc;
+                color: #f6e05e;
             }
 
             .devtracker-pdf-book .book-toc {
@@ -811,14 +492,14 @@ async function downloadStudyBook(roadmap, button) {
             }
 
             .devtracker-pdf-book .chapter-number {
-                color: #6366f1;
+                color: #1f4d3a;
                 font-weight: bold;
                 font-size: 12px;
                 letter-spacing: 2px;
             }
 
             .devtracker-pdf-book .book-chapter h1 {
-                color: #111827;
+                color: #16181d;
                 font-size: 28px;
                 margin: 12px 0;
             }
@@ -861,7 +542,7 @@ async function downloadStudyBook(roadmap, button) {
                 left: 10%;
                 font-size: 55px;
                 font-weight: bold;
-                color: rgba(99, 102, 241, 0.07);
+                color: rgba(31, 77, 58, 0.07);
                 transform: rotate(-30deg);
                 pointer-events: none;
                 z-index: 0;
@@ -884,6 +565,10 @@ async function downloadStudyBook(roadmap, button) {
             }
         `;
         const printCSS = `
+.devtracker-pdf-book .book-cover::before,
+.devtracker-pdf-book .book-cover::after { display: none !important; }
+.devtracker-pdf-book h1, .devtracker-pdf-book h2, .devtracker-pdf-book .cover-brand { font-family: Georgia, "Times New Roman", serif; }
+
 @page {
     size: A4;
     margin: 16mm 15mm 19mm;
@@ -909,7 +594,7 @@ async function downloadStudyBook(roadmap, button) {
     flex-direction: column;
     justify-content: center;
     position: relative;
-    background: linear-gradient(145deg, #0f172a, #1e1b4b);
+    background: #1f4d3a;
     color: white;
     break-after: page;
     page-break-after: always;
@@ -922,14 +607,14 @@ async function downloadStudyBook(roadmap, button) {
 
 .devtracker-pdf-book .divider-label {
     display: block;
-    color: #a5b4fc;
+    color: #f6e05e;
     font-size: 10px;
     letter-spacing: 3px;
     margin-bottom: 35px;
 }
 
 .devtracker-pdf-book .divider-number {
-    color: #818cf8;
+    color: #f6e05e;
     font-size: 13px;
     font-weight: bold;
     letter-spacing: 4px;
@@ -938,7 +623,7 @@ async function downloadStudyBook(roadmap, button) {
 .devtracker-pdf-book .divider-line {
     width: 65px;
     height: 4px;
-    background: #818cf8;
+    background: #f6e05e;
     margin: 22px 0;
 }
 
@@ -959,7 +644,7 @@ async function downloadStudyBook(roadmap, button) {
     position: absolute;
     bottom: 18mm;
     left: 12mm;
-    color: #818cf8;
+    color: #f6e05e;
     font-size: 9px;
     letter-spacing: 2px;
 }
@@ -985,9 +670,7 @@ async function downloadStudyBook(roadmap, button) {
     min-height: 0 !important;
     padding: 22mm 20mm !important;
     margin: 0;
-    background:
-        radial-gradient(circle at 85% 15%, #3730a3 0, transparent 38%),
-        linear-gradient(145deg, #090d18 0%, #151d38 55%, #25245a 100%) !important;
+    background: #1f4d3a !important;
     color: #ffffff !important;
     display: flex;
     flex-direction: column;
@@ -1029,14 +712,14 @@ async function downloadStudyBook(roadmap, button) {
 }
 
 .devtracker-pdf-book .cover-brand {
-    color: #c7d2fe;
+    color: #f4f2ec;
     font-size: 19px;
     font-weight: 800;
     letter-spacing: 3px;
 }
 
 .devtracker-pdf-book .brand-symbol {
-    color: #818cf8;
+    color: #f6e05e;
     font-size: 26px;
     margin-right: 8px;
 }
@@ -1052,12 +735,12 @@ async function downloadStudyBook(roadmap, button) {
 .devtracker-pdf-book .cover-line {
     width: 55px;
     height: 4px;
-    background: #818cf8;
+    background: #f6e05e;
     margin-bottom: 24px;
 }
 
 .devtracker-pdf-book .cover-eyebrow {
-    color: #a5b4fc;
+    color: #f6e05e;
     font-size: 11px;
     font-weight: bold;
     letter-spacing: 3px;
@@ -1107,7 +790,7 @@ async function downloadStudyBook(roadmap, button) {
 
 .devtracker-pdf-book .cover-publisher {
     width: 100%;
-    color: #818cf8;
+    color: #f6e05e;
     font-size: 9px;
     letter-spacing: 2px;
     margin-top: 12px;
@@ -1121,9 +804,9 @@ async function downloadStudyBook(roadmap, button) {
 }
 
 .devtracker-pdf-book .book-toc h1 {
-    color: #172554;
+    color: #16181d;
     font-size: 27px;
-    border-bottom: 3px solid #6366f1;
+    border-bottom: 3px solid #1f4d3a;
     padding-bottom: 15px;
     margin-bottom: 25px;
 }
@@ -1141,14 +824,14 @@ async function downloadStudyBook(roadmap, button) {
 }
 
 .devtracker-pdf-book .chapter-number {
-    color: #6366f1;
+    color: #1f4d3a;
     font-size: 11px;
     font-weight: bold;
     letter-spacing: 3px;
 }
 
 .devtracker-pdf-book .book-chapter h1 {
-    color: #172554 !important;
+    color: #16181d !important;
     font-size: 25px;
     line-height: 1.3;
     margin: 14px 0;
@@ -1167,7 +850,7 @@ async function downloadStudyBook(roadmap, button) {
     left: 10%;
     font-size: 55px;
     font-weight: bold;
-    color: rgba(99, 102, 241, .07);
+    color: rgba(31, 77, 58, .07);
     transform: rotate(-30deg);
     pointer-events: none;
     z-index: 0;
@@ -1202,7 +885,7 @@ async function downloadStudyBook(roadmap, button) {
 .devtracker-pdf-book .lesson-content h1,
 .devtracker-pdf-book .lesson-content h2,
 .devtracker-pdf-book .lesson-content h3 {
-    color: #172554 !important;
+    color: #16181d !important;
     break-after: avoid;
     page-break-after: avoid;
 }
@@ -1218,7 +901,7 @@ async function downloadStudyBook(roadmap, button) {
 
 .devtracker-pdf-book .watermark {
     z-index: 0;
-    color: rgba(99, 102, 241, 0.07);
+    color: rgba(31, 77, 58, 0.07);
     pointer-events: none;
 }
 
@@ -1238,7 +921,7 @@ async function downloadStudyBook(roadmap, button) {
         	<section class="book-cover">
             <div class="cover-top">
                 <div class="cover-brand">
-                    <span class="brand-symbol">✦</span>
+                    <span class="brand-symbol"></span>
                     DEVTRACKER
                 </div>
                 <span class="cover-label">PERSONALIZED LEARNING EDITION</span>
@@ -1246,7 +929,7 @@ async function downloadStudyBook(roadmap, button) {
 
             <div class="cover-main">
                 <div class="cover-line"></div>
-                <p class="cover-eyebrow">YOUR LEARNING JOURNEY</p>
+                <p class="cover-eyebrow">Your learning journey</p>
                 <h1>${escapeHTML(safeTitle)}</h1>
                 <p class="cover-description">
                     A comprehensive study book generated with AI,
@@ -1313,14 +996,12 @@ async function downloadStudyBook(roadmap, button) {
 
         document.body.appendChild(bookContainer);
 
-        // 7. Download PDF automatically
-       
-// 7. Generate PDF using Spring Boot + Playwright
+        // 7. Generate PDF using Spring Boot + Playwright
 
-button.textContent = "Generating PDF...";
+        button.textContent = "...";
 
-// Build a complete HTML document for Chromium
-const completeHTML = `
+        // Build a complete HTML document for Chromium
+        const completeHTML = `
 <!DOCTYPE html>
 <html>
 <head>
@@ -1339,47 +1020,43 @@ const completeHTML = `
 </html>
 `;
 
-const pdfResponse = await fetch("/api/pdf/generate", {
-    method: "POST",
-    headers: {
-        "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-        html: completeHTML,
-        filename: `${safeTitle.replace(/[^a-z0-9]/gi, "_")}.pdf`
-    })
-});
+        const pdfResponse = await fetch("/api/pdf/generate", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                html: completeHTML,
+                filename: `${safeTitle.replace(/[^a-z0-9]/gi, "_")}.pdf`
+            })
+        });
 
-if (!pdfResponse.ok) {
-    const errorText = await pdfResponse.text();
-    throw new Error(errorText || "PDF generation failed.");
-}
+        if (!pdfResponse.ok) {
+            const errorText = await pdfResponse.text();
+            throw new Error(errorText || "PDF generation failed.");
+        }
 
-// Download returned PDF
-const pdfBlob = await pdfResponse.blob();
+        // Download returned PDF
+        const pdfBlob = await pdfResponse.blob();
 
-if (pdfBlob.size === 0) {
-    throw new Error("Generated PDF is empty.");
-}
+        if (pdfBlob.size === 0) {
+            throw new Error("Generated PDF is empty.");
+        }
 
-const pdfUrl = URL.createObjectURL(pdfBlob);
+        const pdfUrl = URL.createObjectURL(pdfBlob);
 
-const downloadLink = document.createElement("a");
-downloadLink.href = pdfUrl;
-downloadLink.download =
-    `${safeTitle.replace(/[^a-z0-9]/gi, "_")}.pdf`;
+        const downloadLink = document.createElement("a");
+        downloadLink.href = pdfUrl;
+        downloadLink.download =
+            `${safeTitle.replace(/[^a-z0-9]/gi, "_")}.pdf`;
 
-document.body.appendChild(downloadLink);
-downloadLink.click();
-downloadLink.remove();
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        downloadLink.remove();
 
-URL.revokeObjectURL(pdfUrl);
+        URL.revokeObjectURL(pdfUrl);
 
-button.textContent = "✓";
-
-
-
-
+        button.textContent = "✓";
 
     } catch (error) {
 
@@ -1431,8 +1108,6 @@ function escapeHTML(value) {
 loadRoadmaps();
 
 </script>
-
-
 
 </body>
 </html>

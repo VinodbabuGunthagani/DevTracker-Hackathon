@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -7,257 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DevTracker | Create Roadmap</title>
 
-<style>
-* {
-	margin: 0;
-	padding: 0;
-	box-sizing: border-box;
-	font-family: Arial, sans-serif;
-}
-
-body {
-	background: #090d18;
-	color: #f8fafc;
-	min-height: 100vh;
-}
-
-.layout {
-	display: flex;
-	min-height: 100vh;
-}
-
-/* Sidebar */
-.sidebar {
-	width: 245px;
-	background: #101728;
-	border-right: 1px solid #202b40;
-	padding: 28px 18px;
-	display: flex;
-	flex-direction: column;
-}
-
-.logo {
-	font-size: 25px;
-	font-weight: bold;
-	color: #818cf8;
-	padding: 0 12px;
-	margin-bottom: 45px;
-}
-
-.nav-label {
-	color: #64748b;
-	font-size: 11px;
-	text-transform: uppercase;
-	letter-spacing: 1px;
-	padding: 0 12px;
-	margin-bottom: 14px;
-}
-
-.nav-item {
-	display: block;
-	padding: 13px 14px;
-	border-radius: 8px;
-	color: #aebbd0;
-	text-decoration: none;
-	margin-bottom: 8px;
-	font-size: 14px;
-}
-
-.nav-item.active, .nav-item:hover {
-	background: #222d49;
-	color: #a5b4fc;
-}
-
-.sidebar-bottom {
-	margin-top: auto;
-}
-
-.user-profile {
-	border-top: 1px solid #263149;
-	padding: 20px 10px 0;
-	display: flex;
-	align-items: center;
-	gap: 12px;
-}
-
-.avatar {
-	background: #4338ca;
-	width: 38px;
-	height: 38px;
-	border-radius: 50%;
-	display: grid;
-	place-items: center;
-	font-weight: bold;
-}
-
-.user-info p {
-	font-size: 13px;
-	font-weight: bold;
-}
-
-.user-info span {
-	color: #8290a8;
-	font-size: 11px;
-}
-
-/* Main */
-.main {
-	flex: 1;
-	padding: 35px 45px;
-	min-width: 0;
-}
-
-.topbar {
-	margin-bottom: 42px;
-}
-
-.topbar h2 {
-	font-size: 23px;
-}
-
-.topbar p {
-	color: #8290a8;
-	font-size: 13px;
-	margin-top: 7px;
-}
-
-.heading {
-	margin-bottom: 30px;
-}
-
-.heading h1 {
-	font-size: 31px;
-	margin-bottom: 10px;
-}
-
-.heading p {
-	color: #94a3b8;
-	line-height: 1.6;
-}
-
-/* Form */
-.generator-card {
-	max-width: 850px;
-	background: #111b2d;
-	border: 1px solid #25314a;
-	border-radius: 14px;
-	padding: 30px;
-}
-
-.generator-card h2 {
-	font-size: 19px;
-	margin-bottom: 8px;
-}
-
-.card-description {
-	color: #94a3b8;
-	font-size: 13px;
-	margin-bottom: 28px;
-}
-
-.form-group {
-	margin-bottom: 23px;
-}
-
-.form-group label {
-	display: block;
-	font-size: 13px;
-	font-weight: bold;
-	margin-bottom: 10px;
-}
-
-.form-group input, .form-group select {
-	width: 100%;
-	padding: 14px;
-	background: #0b1221;
-	border: 1px solid #29354b;
-	border-radius: 8px;
-	color: white;
-	outline: none;
-	font-size: 14px;
-}
-
-.form-group input:focus, .form-group select:focus {
-	border-color: #818cf8;
-}
-
-.form-group select option {
-	background: #111b2d;
-}
-
-.form-row {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 20px;
-}
-
-.primary-btn {
-	background: #6366f1;
-	color: white;
-	border: none;
-	padding: 14px 20px;
-	border-radius: 8px;
-	font-weight: bold;
-	cursor: pointer;
-	width: 100%;
-	font-size: 14px;
-	transition: 0.2s;
-}
-
-.primary-btn:hover {
-	background: #4f46e5;
-}
-
-.primary-btn:disabled {
-	opacity: 0.6;
-	cursor: wait;
-}
-
-#message {
-	color: #fca5a5;
-	margin-top: 15px;
-	font-size: 13px;
-}
-
-@media ( max-width : 800px) {
-	.sidebar {
-		width: 75px;
-		padding: 25px 10px;
-	}
-	.logo {
-		font-size: 0;
-		padding: 0;
-		text-align: center;
-	}
-	.logo::after {
-		content: "D";
-		font-size: 25px;
-	}
-	.nav-label, .nav-item span, .user-info {
-		display: none;
-	}
-	.nav-item {
-		text-align: center;
-		padding: 14px 5px;
-	}
-	.main {
-		padding: 25px 18px;
-	}
-}
-
-@media ( max-width : 550px) {
-	.form-row {
-		grid-template-columns: 1fr;
-		gap: 0;
-	}
-	.generator-card {
-		padding: 20px;
-	}
-	.heading h1 {
-		font-size: 25px;
-	}
-}
-</style>
+<link rel="stylesheet" href="devtracker.css">
 </head>
 
 <body>
@@ -267,31 +16,23 @@ body {
 		<!-- Sidebar -->
 		<aside class="sidebar">
 
-			<div class="logo">DevTracker.</div>
+			<div class="logo"><span class="logo-symbol"></span><span>DevTracker</span></div>
 
 			<div class="nav-label">Workspace</div>
 
-			<a href="dashboard.html" class="nav-item"> ⌂ <span>Dashboard</span>
-			</a> <a href="test-roadmap.html" class="nav-item active"> ✦ <span>Create
-					Roadmap</span>
-			</a> <a href="dashboard.html#roadmaps" class="nav-item"> ▤ <span>My
-					Roadmaps</span>
-			</a> <a href="#" class="nav-item"> ◷ <span>Learning Progress</span>
-			</a>
+			<a href="dashboard.html" class="nav-item"><span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span></a>
+			<a href="test-roadmap.html" class="nav-item active"><span class="nav-icon">+</span><span class="nav-text">Create Roadmap</span></a>
+			<a href="dashboard.html#roadmaps" class="nav-item"><span class="nav-icon">▤</span><span class="nav-text">My Roadmaps</span></a>
+			<a href="#" class="nav-item"><span class="nav-icon">◷</span><span class="nav-text">Learning Progress</span></a>
 
 			<div class="sidebar-bottom">
-
 				<div class="user-profile">
-
 					<div class="avatar">S</div>
-
 					<div class="user-info">
 						<p>Student</p>
 						<span>Free Account</span>
 					</div>
-
 				</div>
-
 			</div>
 
 		</aside>
@@ -306,10 +47,12 @@ body {
 
 			<section class="heading">
 
-				<h1>Build your learning journey ✨</h1>
+				<div class="heading-line"></div>
+				<p class="eyebrow">Your learning journey</p>
+				<h1>Build your learning roadmap</h1>
 
-				<p>Tell us what you want to learn. DevTracker AI will create a
-					personalized roadmap based on your goals and available time.</p>
+				<p class="lead">Tell us what you want to learn. DevTracker AI will
+					create a personalized roadmap based on your goals and available time.</p>
 
 			</section>
 
@@ -324,51 +67,44 @@ body {
 				<form id="roadmapForm">
 
 					<div class="form-group">
-
-						<label for="goal">What do you want to learn?</label> <input
-							id="goal" type="text"
+						<label for="goal">What do you want to learn?</label>
+						<input id="goal" type="text"
 							placeholder="e.g. Java Full Stack Development" required>
-
 					</div>
 
 					<div class="form-row">
 
 						<div class="form-group">
-
-							<label for="level">Current Skill Level</label> <select id="level">
+							<label for="level">Current Skill Level</label>
+							<select id="level">
 								<option>Beginner</option>
 								<option>Intermediate</option>
 								<option>Advanced</option>
 							</select>
-
 						</div>
 
 						<div class="form-group">
-
-							<label for="duration">Learning Duration</label> <select
-								id="duration">
+							<label for="duration">Learning Duration</label>
+							<select id="duration">
 								<option value="1 month">1 Month</option>
 								<option value="2 months">2 Months</option>
 								<option value="3 months" selected>3 Months</option>
 								<option value="6 months">6 Months</option>
 								<option value="12 months">12 Months</option>
 							</select>
-
 						</div>
 
 					</div>
 
 					<div class="form-group">
-
-						<label for="hours">Daily Study Hours</label> <input id="hours"
-							type="number" min="1" max="16" value="2" required>
-
+						<label for="hours">Daily Study Hours</label>
+						<input id="hours" type="number" min="1" max="16" value="2" required>
 					</div>
 
 					<button type="submit" class="primary-btn" id="generateBtn">
-						✦ Generate My Roadmap</button>
+						Generate My Roadmap</button>
 
-					<p id="message"></p>
+					<p id="message" role="status"></p>
 
 				</form>
 
@@ -398,7 +134,7 @@ form.addEventListener("submit", async function(event) {
     button.disabled = true;
     button.textContent = "Generating your roadmap...";
 
-    message.style.color = "#a5b4fc";
+    message.style.color = "#5b5f68";
     message.textContent =
         "DevTracker AI is creating and saving your learning path...";
 
@@ -451,7 +187,7 @@ form.addEventListener("submit", async function(event) {
 
         }
 
-        message.style.color = "#86efac";
+        message.style.color = "#1f4d3a";
 
         message.textContent =
             "Roadmap created successfully! Opening it...";
@@ -464,7 +200,7 @@ form.addEventListener("submit", async function(event) {
 
         console.error("Roadmap generation error:", error);
 
-        message.style.color = "#fca5a5";
+        message.style.color = "#b3261e";
 
         message.textContent =
             "Error: " + error.message;
@@ -473,7 +209,7 @@ form.addEventListener("submit", async function(event) {
 
         button.disabled = false;
 
-        button.textContent = "✦ Generate My Roadmap";
+        button.textContent = "Generate My Roadmap";
 
     }
 

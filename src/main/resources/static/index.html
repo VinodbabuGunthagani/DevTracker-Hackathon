@@ -1,138 +1,128 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DevTracker | Login</title>
+<link rel="stylesheet" href="devtracker.css">
 
 <style>
-* {
-	margin: 0;
-	padding: 0;
-	box-sizing: border-box;
-	font-family: Arial, sans-serif;
-}
+.container { display: flex; min-height: 100vh; }
 
-body {
-	min-height: 100vh;
-	display: flex;
-	background: #090d18;
-	color: #fff;
-}
-
-.container {
-	display: flex;
-	width: 100%;
-	min-height: 100vh;
-}
-
+/* Left: a page of the notebook */
 .left {
-	flex: 1;
+	flex: 1.1;
 	display: flex;
 	flex-direction: column;
-	justify-content: center;
-	padding: 10%;
-	background: linear-gradient(145deg, #111a32, #090d18);
+	justify-content: space-between;
+	padding: 48px 8%;
+	background-color: var(--sheet);
+	background-image:
+		linear-gradient(var(--grid) 1px, transparent 1px),
+		linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+	background-size: 28px 28px;
+	border-right: 1px solid var(--ink);
 }
 
 .brand {
-	font-size: 30px;
-	font-weight: bold;
-	margin-bottom: 25px;
-	color: #818cf8;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-family: var(--font-display);
+	font-size: 24px;
+	font-weight: 700;
+}
+
+.brand-mark {
+	width: 16px;
+	height: 16px;
+	background: var(--mark);
+	border: 1px solid var(--ink);
+	transform: rotate(-6deg);
 }
 
 .left h1 {
-	font-size: clamp(32px, 5vw, 55px);
-	line-height: 1.15;
-	margin-bottom: 20px;
+	display: inline;
+	font-size: clamp(38px, 5.2vw, 62px);
+	line-height: 1.3;
+	letter-spacing: -1px;
+	background: linear-gradient(transparent 58%, var(--mark) 58%, var(--mark) 92%, transparent 92%);
+	padding: 0 6px;
+	margin-left: -6px;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
 }
 
-.left p {
-	color: #a5aec4;
-	font-size: 16px;
+.left .lead {
+	color: #3b3f47;
+	font-size: 17px;
 	line-height: 1.7;
-	max-width: 450px;
+	max-width: 440px;
+	margin-top: 26px;
 }
 
+.left-bottom { color: var(--ink-soft); font-size: 13px; }
+
+/* Right: sign in */
 .right {
-	flex: 1;
+	flex: 0.9;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	padding: 30px;
+	padding: 40px;
 }
 
-.login-card {
-	width: 100%;
-	max-width: 400px;
-}
+.login-card { width: 100%; max-width: 400px; }
 
-.login-card h2 {
-	font-size: 30px;
-	margin-bottom: 10px;
-}
+.login-card h2 { font-size: 34px; margin-bottom: 10px; }
 
-.subtitle {
-	color: #929bb0;
-	margin-bottom: 35px;
-}
+.subtitle { color: var(--ink-soft); font-size: 15px; line-height: 1.6; margin-bottom: 32px; }
 
-label {
-	display: block;
-	margin-bottom: 9px;
-	font-size: 14px;
-}
+.login-card label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
 
-input {
+.login-card input {
 	width: 100%;
 	padding: 14px;
 	margin-bottom: 22px;
-	border: 1px solid #29344d;
-	border-radius: 8px;
-	background: #141c2e;
-	color: white;
-	outline: none;
+	border: 1px solid var(--ink);
+	border-radius: 4px;
+	background: #fff;
+	color: var(--ink);
+	font-size: 15px;
 }
 
-input:focus {
-	border-color: #818cf8;
-}
+.login-card input::placeholder { color: #8a8d95; }
+.login-card input:focus { outline: 3px solid var(--mark); outline-offset: 0; }
 
-button {
+.login-card button {
 	width: 100%;
-	padding: 14px;
-	border: none;
-	border-radius: 8px;
-	background: #6366f1;
-	color: white;
-	font-size: 16px;
-	font-weight: bold;
+	padding: 15px;
+	border: 1px solid var(--green);
+	border-radius: 4px;
+	background: var(--green);
+	color: #fff;
+	font-size: 15px;
+	font-weight: 600;
 	cursor: pointer;
+	transition: background 0.15s ease;
 }
 
-button:hover {
-	background: #4f46e5;
-}
+.login-card button:hover { background: var(--ink); border-color: var(--ink); }
 
-#message {
-	margin-top: 18px;
-	color: #fca5a5;
-	font-size: 14px;
-}
+#message { margin-top: 16px; color: var(--danger); font-size: 14px; min-height: 20px; }
 
 .footer {
-	margin-top: 35px;
-	color: #717d96;
-	font-size: 12px;
-	text-align: center;
+	margin-top: 32px;
+	padding-top: 18px;
+	border-top: 1px solid var(--line);
+	color: var(--ink-soft);
+	font-size: 13px;
 }
 
-@media ( max-width : 750px) {
-	.left {
-		display: none;
-	}
+@media (max-width: 750px) {
+	.left { display: none; }
+	.right { padding: 24px; }
+	.login-card input { font-size: 16px; }
 }
 </style>
 </head>
@@ -142,15 +132,16 @@ button:hover {
 	<div class="container">
 
 		<section class="left">
-			<div class="brand">DevTracker.</div>
+			<div class="brand"><span class="brand-mark"></span>DevTracker</div>
 
-			<h1>
-				Learn smarter.<br>Grow faster.
-			</h1>
+			<div>
+				<h1>Learn smarter. Grow faster.</h1>
+				<p class="lead">Your personal AI-powered learning companion. Generate
+					learning roadmaps, master new skills and track your progress with
+					intelligent guidance.</p>
+			</div>
 
-			<p>Your personal AI-powered learning companion. Generate learning
-				roadmaps, master new skills and track your progress with intelligent
-				guidance.</p>
+			<div class="left-bottom">Roadmaps, lessons and study books in one place.</div>
 		</section>
 
 		<section class="right">
@@ -161,16 +152,17 @@ button:hover {
 
 				<form id="loginForm">
 
-					<label for="email">Email address</label> <input type="email"
-						id="email" placeholder="you@example.com" required> <label
-						for="password">Password</label> <input type="password"
-						id="password" placeholder="Enter your password" required>
+					<label for="email">Email address</label>
+					<input type="email" id="email" placeholder="you@example.com" required>
 
-					<button type="submit">Sign In</button>
+					<label for="password">Password</label>
+					<input type="password" id="password" placeholder="Enter your password" required>
+
+					<button type="submit">Sign in</button>
 
 				</form>
 
-				<p id="message"></p>
+				<p id="message" role="alert"></p>
 
 				<div class="footer">© 2026 DevTracker. AI-powered learning.</div>
 

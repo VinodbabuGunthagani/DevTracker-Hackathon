@@ -1,416 +1,11 @@
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>DevTracker | Roadmap</title>
 
-<style>
-* {
-	margin: 0;
-	padding: 0;
-	box-sizing: border-box;
-	font-family: Arial, sans-serif
-}
-
-body {
-	background: #090d18;
-	color: #f8fafc;
-	min-height: 100vh
-}
-
-.layout {
-	display: flex;
-	min-height: 100vh
-}
-
-.sidebar {
-	width: 245px;
-	flex-shrink: 0;
-	background: #101728;
-	border-right: 1px solid #202b40;
-	padding: 28px 18px;
-	display: flex;
-	flex-direction: column
-}
-
-.logo {
-	font-size: 25px;
-	font-weight: bold;
-	color: #818cf8;
-	padding: 0 12px;
-	margin-bottom: 45px
-}
-
-.nav-label {
-	color: #64748b;
-	font-size: 11px;
-	text-transform: uppercase;
-	letter-spacing: 1px;
-	padding: 0 12px;
-	margin-bottom: 14px
-}
-
-.nav-item {
-	display: block;
-	padding: 13px 14px;
-	border-radius: 8px;
-	color: #aebbd0;
-	text-decoration: none;
-	margin-bottom: 8px;
-	font-size: 14px
-}
-
-.nav-item:hover, .nav-item.active {
-	background: #222d49;
-	color: #a5b4fc
-}
-
-.sidebar-bottom {
-	margin-top: auto
-}
-
-.user-profile {
-	border-top: 1px solid #263149;
-	padding: 20px 10px 0;
-	display: flex;
-	align-items: center;
-	gap: 12px
-}
-
-.avatar {
-	background: #4338ca;
-	width: 38px;
-	height: 38px;
-	border-radius: 50%;
-	display: grid;
-	place-items: center;
-	font-weight: bold
-}
-
-.user-info p {
-	font-size: 13px;
-	font-weight: bold
-}
-
-.user-info span {
-	color: #8290a8;
-	font-size: 11px
-}
-
-.main {
-	flex: 1;
-	padding: 35px 45px;
-	min-width: 0
-}
-
-.back-link {
-	display: inline-block;
-	color: #a5b4fc;
-	text-decoration: none;
-	font-size: 14px;
-	margin-bottom: 30px
-}
-
-.back-link:hover {
-	color: white
-}
-
-.roadmap-header {
-	background: linear-gradient(135deg, #171f3b, #111b2d);
-	border: 1px solid #293653;
-	border-radius: 14px;
-	padding: 30px;
-	margin-bottom: 30px
-}
-
-.roadmap-label {
-	color: #a5b4fc;
-	font-size: 12px;
-	text-transform: uppercase;
-	letter-spacing: 1px;
-	margin-bottom: 14px
-}
-
-.roadmap-header h1 {
-	font-size: 30px;
-	margin-bottom: 12px;
-	overflow-wrap: anywhere
-}
-
-.roadmap-header p {
-	color: #aab7cc;
-	line-height: 1.7;
-	max-width: 800px
-}
-
-.roadmap-info {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 12px;
-	margin-top: 22px
-}
-
-.info-chip {
-	background: #263253;
-	color: #c7d2fe;
-	padding: 9px 14px;
-	border-radius: 7px;
-	font-size: 12px
-}
-
-.overview {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 16px;
-	margin-bottom: 35px
-}
-
-.overview-card {
-	background: #111b2d;
-	border: 1px solid #25314a;
-	border-radius: 11px;
-	padding: 20px
-}
-
-.overview-card span {
-	color: #94a3b8;
-	font-size: 13px
-}
-
-.overview-card h2 {
-	font-size: 27px;
-	margin-top: 12px
-}
-
-.section-title {
-	font-size: 21px;
-	margin-bottom: 20px
-}
-
-.subject-list {
-	display: flex;
-	flex-direction: column;
-	gap: 15px
-}
-
-.subject-card {
-	background: #111b2d;
-	border: 1px solid #25314a;
-	border-radius: 11px;
-	overflow: hidden
-}
-
-.subject-heading {
-	width: 100%;
-	background: transparent;
-	border: 0;
-	color: white;
-	padding: 20px;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	text-align: left;
-	cursor: pointer;
-	gap: 15px
-}
-
-.subject-heading:hover {
-	background: #17233a
-}
-
-.subject-heading h3 {
-	font-size: 16px;
-	margin-bottom: 6px
-}
-
-.subject-heading p {
-	color: #94a3b8;
-	font-size: 12px
-}
-
-.subject-number {
-	color: #a5b4fc;
-	font-size: 12px;
-	margin-right: 10px
-}
-
-.arrow {
-	color: #a5b4fc;
-	font-size: 18px;
-	transition: transform .2s
-}
-
-.subject-card.open .arrow {
-	transform: rotate(180deg)
-}
-
-.subject-content {
-	display: none;
-	padding: 0 20px 20px
-}
-
-.subject-card.open .subject-content {
-	display: block
-}
-
-.topic-card {
-	border-left: 2px solid #6366f1;
-	padding: 12px 16px;
-	margin: 10px 0;
-	background: #172238;
-	border-radius: 0 8px 8px 0
-}
-
-.topic-card h4 {
-	font-size: 14px;
-	margin-bottom: 12px
-}
-
-.subtopic-list {
-	list-style: none;
-	display: flex;
-	flex-direction: column;
-	gap: 9px
-}
-
-.subtopic-list li {
-	color: #aebbd0;
-	font-size: 13px;
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	line-height: 1.5
-}
-
-.subtopic-list li::before {
-	content: "○";
-	color: #818cf8;
-	font-size: 14px;
-	flex-shrink: 0
-}
-
-.subtopic-btn {
-	width: 100%;
-	background: transparent;
-	border: 0;
-	color: #aebbd0;
-	text-align: left;
-	font-size: 13px;
-	padding: 9px 10px;
-	cursor: pointer;
-	border-radius: 6px
-}
-
-.subtopic-btn:hover {
-	background: #263253;
-	color: #c7d2fe
-}
-
-.subtopic-btn:disabled {
-	opacity: .6;
-	cursor: wait
-}
-
-.state-message {
-	background: #111b2d;
-	border: 1px solid #25314a;
-	border-radius: 12px;
-	padding: 35px 20px;
-	text-align: center;
-	color: #94a3b8;
-	line-height: 1.7
-}
-
-.state-message h2 {
-	color: white;
-	margin-bottom: 10px;
-	font-size: 20px
-}
-
-.state-message p {
-	overflow-wrap: anywhere
-}
-
-@media ( max-width :800px) {
-	.sidebar {
-		width: 75px;
-		padding: 25px 10px
-	}
-	.logo {
-		font-size: 0;
-		padding: 0;
-		text-align: center
-	}
-	.logo::after {
-		content: "D";
-		font-size: 25px
-	}
-	.nav-label, .nav-item span, .user-info {
-		display: none
-	}
-	.nav-item {
-		text-align: center;
-		padding: 14px 5px
-	}
-	.main {
-		padding: 25px 18px
-	}
-	.overview {
-		grid-template-columns: 1fr
-	}
-}
-
-@media ( max-width :500px) {
-	.roadmap-header {
-		padding: 22px
-	}
-	.roadmap-header h1 {
-		font-size: 24px
-	}
-	.subject-heading {
-		padding: 16px
-	}
-}
-
-.study-book-action {
-	margin-top: 20px;
-	display: flex;
-	align-items: center;
-	gap: 14px;
-	flex-wrap: wrap;
-}
-
-.study-book-btn {
-	background: #6366f1;
-	color: #fff;
-	border: 0;
-	border-radius: 8px;
-	padding: 12px 18px;
-	font-weight: 700;
-	cursor: pointer;
-}
-
-.study-book-btn:hover {
-	background: #4f46e5;
-}
-
-.study-book-btn:disabled {
-	opacity: .65;
-	cursor: wait;
-}
-
-.study-book-hint {
-	color: #94a3b8;
-	font-size: 12px;
-}
-</style>
-
+<link rel="stylesheet" href="devtracker.css">
 </head>
 
 <body>
@@ -419,36 +14,23 @@ body {
 
 		<aside class="sidebar">
 
-			<div class="logo">DevTracker.</div>
+			<div class="logo"><span class="logo-symbol"></span><span>DevTracker</span></div>
 
 			<div class="nav-label">Workspace</div>
 
-			<a href="dashboard.html" class="nav-item">⌂ <span>Dashboard</span></a>
-
-			<a href="test-roadmap.html" class="nav-item">✦ <span>Create
-
-					Roadmap</span></a> <a href="dashboard.html#roadmaps" class="nav-item active">▤
-
-				<span>My Roadmaps</span>
-
-			</a> <a href="#" class="nav-item">◷ <span>Learning Progress</span></a>
+			<a href="dashboard.html" class="nav-item"><span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span></a>
+			<a href="test-roadmap.html" class="nav-item"><span class="nav-icon">+</span><span class="nav-text">Create Roadmap</span></a>
+			<a href="dashboard.html#roadmaps" class="nav-item active"><span class="nav-icon">▤</span><span class="nav-text">My Roadmaps</span></a>
+			<a href="#" class="nav-item"><span class="nav-icon">◷</span><span class="nav-text">Learning Progress</span></a>
 
 			<div class="sidebar-bottom">
-
 				<div class="user-profile">
-
 					<div class="avatar">S</div>
-
 					<div class="user-info">
-
 						<p>Student</p>
-
 						<span>Free Account</span>
-
 					</div>
-
 				</div>
-
 			</div>
 
 		</aside>
@@ -458,103 +40,58 @@ body {
 			<a href="dashboard.html" class="back-link">← Back to Dashboard</a>
 
 			<div id="pageContent">
-
 				<div class="state-message">Loading your roadmap...</div>
-
 			</div>
 
 		</main>
 
 	</div>
 
-	<script>
+<script>
 
 // Login protection
-
 if (sessionStorage.getItem("devtracker_logged_in") !== "true") {
-
     window.location.href = "/";
-
 }
-
-
 
 const params = new URLSearchParams(window.location.search);
-
 const roadmapId = params.get("id");
-
 const pageContent = document.getElementById("pageContent");
 
-
-
 function createElement(tag, className, text) {
-
     const element = document.createElement(tag);
-
     if (className) element.className = className;
-
     if (text !== undefined) element.textContent = text;
-
     return element;
-
 }
-
-
 
 function showError(message) {
-
     pageContent.replaceChildren();
-
     const box = createElement("div", "state-message");
-
     box.append(
-
         createElement("h2", "", "Unable to load roadmap"),
-
         createElement("p", "", message)
-
     );
-
     const back = createElement("a", "back-link", "Return to Dashboard");
-
     back.href = "dashboard.html";
-
     back.style.marginTop = "20px";
-
     box.appendChild(back);
-
     pageContent.appendChild(box);
-
 }
 
-
-
 function renderRoadmap(data) {
-
     pageContent.replaceChildren();
 
-
-
     const header = createElement("section", "roadmap-header");
-
     header.append(
-
-        createElement("div", "roadmap-label", "YOUR LEARNING ROADMAP"),
-
+        createElement("div", "header-line"),
+        createElement("div", "roadmap-label", "Your learning roadmap"),
         createElement("h1", "", data.title || "Untitled Roadmap"),
-
         createElement("p", "", data.description || "Your personalized learning journey.")
-
     );
 
-    const info = createElement("div", "roadmap-info");
-
-    info.appendChild(createElement("span", "info-chip", "Duration: " + (data.duration || "Not specified")));
-
-    header.appendChild(info);
-
     const bookAction = createElement("div", "study-book-action");
-    const bookButton = createElement("button", "study-book-btn", "✦ Generate Complete Study Book");
+    const bookButton = createElement("button", "study-book-btn", "Generate Complete Study Book");
     bookButton.type = "button";
     const bookHint = createElement("span", "study-book-hint",
         "Generate lessons for every subtopic and save the complete book in this browser.");
@@ -562,150 +99,82 @@ function renderRoadmap(data) {
     bookAction.append(bookButton, bookHint);
     header.appendChild(bookAction);
 
-    pageContent.appendChild(header);
-
-
-
     const subjects = Array.isArray(data.subjects) ? data.subjects : [];
-
     let topicCount = 0;
-
     let subtopicCount = 0;
-
     subjects.forEach(subject => {
-
         const topics = Array.isArray(subject.topics) ? subject.topics : [];
-
         topicCount += topics.length;
-
         topics.forEach(topic => {
-
             if (Array.isArray(topic.subtopics)) subtopicCount += topic.subtopics.length;
-
         });
-
     });
 
-
-
-    const overview = createElement("section", "overview");
-
-    [["Total Subjects", subjects.length], ["Total Topics", topicCount], ["Total Subtopics", subtopicCount]].forEach(stat => {
-
-        const card = createElement("div", "overview-card");
-
-        card.append(createElement("span", "", stat[0]), createElement("h2", "", stat[1]));
-
-        overview.appendChild(card);
-
+    // Duration + totals live in the header's meta strip
+    const meta = createElement("div", "header-meta");
+    [["Duration", data.duration || "Not specified"], ["Subjects", subjects.length], ["Topics", topicCount], ["Subtopics", subtopicCount]].forEach(stat => {
+        const item = createElement("div", "meta-item");
+        item.append(createElement("span", "", stat[0]), createElement("strong", "", stat[1]));
+        meta.appendChild(item);
     });
+    header.appendChild(meta);
 
-    pageContent.appendChild(overview);
-
+    pageContent.appendChild(header);
     pageContent.appendChild(createElement("h2", "section-title", "Your Learning Path"));
 
-
-
     const subjectList = createElement("div", "subject-list");
-
     if (subjects.length === 0) {
-
         subjectList.appendChild(createElement("div", "state-message", "No subjects were found in this roadmap."));
-
     }
 
-
-
     subjects.forEach((subject, index) => {
-
         const subjectCard = createElement("div", "subject-card");
-
         const heading = createElement("button", "subject-heading");
-
         heading.type = "button";
-
+        heading.setAttribute("aria-expanded", "false");
         const headingText = createElement("div");
-
         const title = createElement("h3");
-
         title.append(
-
-            createElement("span", "subject-number", "SUBJECT " + (index + 1)),
-
+            createElement("span", "subject-number", "Subject " + (index + 1)),
             document.createTextNode(subject.name || "Untitled Subject")
-
         );
-
         const topics = Array.isArray(subject.topics) ? subject.topics : [];
-
         headingText.append(title, createElement("p", "", topics.length + " topics"));
-
         heading.append(headingText, createElement("span", "arrow", "⌄"));
-
-        heading.addEventListener("click", () => subjectCard.classList.toggle("open"));
-
+        heading.addEventListener("click", () => {
+            const isOpen = subjectCard.classList.toggle("open");
+            heading.setAttribute("aria-expanded", String(isOpen));
+        });
         subjectCard.appendChild(heading);
 
-
-
         const subjectContent = createElement("div", "subject-content");
-
         topics.forEach((topic, topicIndex) => {
-
             const topicCard = createElement("div", "topic-card");
-
             topicCard.appendChild(createElement("h4", "", (topicIndex + 1) + ". " + (topic.name || "Untitled Topic")));
-
             const subtopicList = createElement("ul", "subtopic-list");
-
             const subtopics = Array.isArray(topic.subtopics) ? topic.subtopics : [];
 
-
-
             subtopics.forEach(subtopic => {
-
                 const item = createElement("li");
-
-                const button = createElement("button", "subtopic-btn", "✦ " + subtopic);
-
+                const button = createElement("button", "subtopic-btn", subtopic);
                 button.type = "button";
-
                 button.addEventListener("click", () => generateLesson(subject.name, topic.name, subtopic, button));
-
                 item.appendChild(button);
-
                 subtopicList.appendChild(item);
-
             });
 
-
-
             if (subtopics.length === 0) subtopicList.appendChild(createElement("li", "", "No subtopics available"));
-
             topicCard.appendChild(subtopicList);
-
             subjectContent.appendChild(topicCard);
-
         });
-
         subjectCard.appendChild(subjectContent);
-
         subjectList.appendChild(subjectCard);
-
     });
-
     pageContent.appendChild(subjectList);
-
     document.title = (data.title || "Roadmap") + " | DevTracker";
-
 }
 
-
-
 // Request HTML from Spring Boot, then open the dedicated lesson page.
-
-
-
 
 const STUDY_BOOK_DB = "devtracker-study-books";
 const STUDY_BOOK_STORE = "books";
@@ -757,7 +226,6 @@ function openStudyBook(book) {
     }
 }
 
-
 function escapeBookText(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -793,14 +261,17 @@ function buildStudyBookHTML(title, lessonPages) {
 <title>${escapeBookText(title)} | DevTracker Study Book</title>
 <style>
 ${Array.from(styles).join("\n")}
-.book-cover { padding: 52px 7%; background: #111b2d; border-bottom: 2px solid #6366f1; }
-.book-cover h1 { font-size: 2rem; margin-bottom: 10px; }
-.book-cover p, .chapter-meta { color: #94a3b8; }
-.book-chapter { max-width: 1000px; margin: 34px auto; padding: 34px; background: #111b2d; border: 1px solid #293653; border-radius: 14px; }
-.chapter-label { color: #a5b4fc; font-size: 11px; letter-spacing: 1px; margin-bottom: 10px; }
+body { background: #ecece6; color: #16181d; font-family: Georgia, serif; }
+.book-cover { padding: 52px 7%; background: #1f4d3a; color: #fff; border-bottom: 6px solid #f6e05e; }
+.book-cover h1 { font-size: 2.2rem; margin-bottom: 10px; }
+.book-cover p, .chapter-meta { color: #5b5f68; }
+.book-cover p { color: #d6e4dc; }
+.book-chapter { max-width: 1000px; margin: 34px auto; padding: 34px; background: #fbfbf8; color: #16181d; border: 1px solid #16181d; border-radius: 6px; }
+.chapter-label { color: #1f4d3a; font-size: 13px; font-weight: bold; margin-bottom: 10px; }
 .chapter-title { font-size: 25px; margin-bottom: 8px; }
 .chapter-meta { margin-bottom: 25px; font-size: 13px; }
 .chapter-content { overflow-wrap: anywhere; }
+@media (max-width: 600px) { .book-chapter { margin: 16px 10px; padding: 20px; } .book-cover { padding: 36px 6%; } }
 @media print {
   body { background: #fff !important; color: #111 !important; }
   .book-cover, .book-chapter { background: #fff !important; color: #111 !important; border-color: #ddd !important; }
@@ -902,168 +373,87 @@ async function generateStudyBook(roadmap, button) {
     }
 }
 
-
 async function generateLesson(subject, topic, subtopic, button) {
-
     const originalText = button.textContent;
-
     const currentLevel = "Beginner";
 
-
-
     button.disabled = true;
-
     button.textContent = "Generating lesson...";
 
-
-
     const lessonData = {
-
         subject,
-
         topic,
-
         subtopic,
-
         currentLevel
-
     };
 
-
-
     try {
-
         const response = await fetch("/api/learning/generate", {
-
             method: "POST",
-
             headers: {
-
                 "Content-Type": "application/json"
-
             },
-
             body: JSON.stringify(lessonData)
-
         });
-
-
 
         const html = await response.text();
 
-
-
         if (!response.ok) {
-
             throw new Error(html || "Lesson generation failed.");
-
         }
-
-
 
         if (!html.trim().toLowerCase().startsWith("<!doctype html") &&
-
             !html.trim().toLowerCase().startsWith("\<html")) {
-
             throw new Error("Server did not return a valid HTML lesson.");
-
         }
 
-
-
         // Keep HTML for immediate display.
-
         sessionStorage.setItem("devtracker_current_lesson_html", html);
-
         sessionStorage.setItem("devtracker_current_lesson_title", subtopic);
-
         sessionStorage.setItem("devtracker_return_roadmap", window.location.href);
 
-
-
         // Keep lesson details for database retrieval after refresh.
-
         const params = new URLSearchParams(lessonData);
-
-
 
         window.location.href = "lesson.html?" + params.toString();
 
-
-
     } catch (error) {
-
         console.error("Lesson generation error:", error);
-
         alert("Unable to open lesson: " + error.message);
 
-
-
         button.disabled = false;
-
         button.textContent = originalText;
-
     }
-
 }
-
-
 
 async function loadRoadmap() {
-
     if (!roadmapId || !/^\d+$/.test(roadmapId)) {
-
         showError("Invalid roadmap ID. Please select a roadmap from your dashboard.");
-
         return;
-
     }
-
     try {
-
         const response = await fetch("/api/roadmaps/" + encodeURIComponent(roadmapId));
-
         if (!response.ok) {
-
             if (response.status === 404) throw new Error("This roadmap does not exist.");
-
             throw new Error("Server error while retrieving the roadmap.");
-
         }
-
         const result = await response.json();
-
         let roadmapData = result.roadmap_json;
-
         if (typeof roadmapData === "string") roadmapData = JSON.parse(roadmapData);
-
         if (!roadmapData || typeof roadmapData !== "object") throw new Error("The saved roadmap data is invalid.");
-
         roadmapData.title = roadmapData.title || result.title;
-
         roadmapData.description = roadmapData.description || result.description;
-
         roadmapData.duration = roadmapData.duration || result.duration;
-
         renderRoadmap(roadmapData);
-
     } catch (error) {
-
         console.error("Roadmap loading error:", error);
-
         showError(error.message || "Something went wrong.");
-
     }
-
 }
-
-
 
 loadRoadmap();
 
 </script>
 
 </body>
-
 </html>
- 	
